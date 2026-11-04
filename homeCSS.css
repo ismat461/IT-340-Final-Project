@@ -39,3 +39,23 @@ ul li a:hover {
 .active {
     background-color: #111111;
 }
+
+#map {
+    width: 50%;
+    height: 500px;
+    border: 2px solid black;
+    margin: 0 auto;
+}
+
+.searchInput {
+  width: 20%;
+}
+
+.searchButton {
+  width: 10%;
+}
+
+.centerDiv {
+  align-items: center;
+  justify-content: center;
+}
