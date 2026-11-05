@@ -2,7 +2,15 @@
 <html>
  <head>
  	<link href="homeCSS.css" rel="stylesheet">
-	<!-- Leaflet: a free JavaScript map library (NEW - not in class) -->
+	<!-- Leaflet: a free JavaScript map library -->
+	 <!-- CSS link from: https://leafletjs.com/examples/quick-start/ -->
+	 <!-- JS link from: https://leafletjs.com/install.html-->
+	<!--
+	 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.1/dist/leaflet.css"
+		integrity="sha256-RwBOaSN3kFqUIUAZaMmmo5grrEMRXwBCe0sCRJgqydk=" crossorigin="anonymous">
+		<script src="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.1/dist/leaflet-global.js"
+		integrity="sha256-LJoXVjge1e1SC/7nC0F1sZTitcnujiT8fR9WfxzQitA=" crossorigin="anonymous"></script>
+	-->
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
  </head>
@@ -19,137 +27,32 @@
 	
 	<div class = "centerDiv">
 		<input type="text" id="searchBox" class = "searchInput" placeholder="e.g. 323 Dr Martin Luther King Jr Blvd">
-		<button onclick="searchAddress()" class = "searchButton">Search</button>
+		<button class = "searchButton">Search</button>
 		<button class = "searchButton">Save Address</button>
 		<p id="message"></p>	
 	</div>
 
 	<div id="map"></div>
 	<script>
-		// ---------- SETTINGS ----------
-		var LAYER_URL = "https://services1.arcgis.com/WAUuvHqqP3le2PMh/arcgis/rest/services/TrashZones/FeatureServer/0";
-		// Field names from the layer's ?f=pjson page
-		var ZONE_FIELD = "Zone";
-		var DAYS_FIELD = "Days";
+		// 1) Create the map object with leaflet
+		// Downtown Newark coordinates are latitiude: 40.7352, longitude: -74.185
+		// Zoom Level = 15, 0 = world view, higher values = smaller, street level view
+
+		let map =  L.map('map').setView([40.7352, -73.185], 15);
 		var CARTO_KEY = "cb1_52ce_1_827ca30273bcc75f018361ca";
 
-		// ---------- 1. DRAW THE MAP ----------
-		var map = L.map("map").setView([40.7357, -74.1724], 12);
-		L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=" + CARTO_KEY, 
+		// 2) Create the tile layer. OpenStreetMap delivers the underlying map data The base map tiles are served by Carto.
+		L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=" + CARTO_KEY,
 		{
-		attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-		maxZoom: 19
+			attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+			maxZoom: 20
 		}).addTo(map);
 
-		// ---------- 2. LOAD THE ZONE POLYGONS FROM THE ARCGIS API ----------
-		function getZoneColor(zoneName) {
-			if (String(zoneName).indexOf("B") !== -1) {
-				return "blue";     // Zone B
-			} else {
-				return "green";    // Zone A
-			}
-		}
-
-		async function loadZones() {
-			try {
-				// This service only supports f=json (not geojson), so we ask for json
-				var url = LAYER_URL + "/query?where=1%3D1&outFields=*&outSR=4326&returnGeometry=true&f=json";
-				var response = await fetch(url);
-				var data = await response.json();
-
-				if (data.error) {
-					throw new Error("ArcGIS said: " + data.error.message);
-				}
-
-				// Draw one polygon per zone
-				for (var i = 0; i < data.features.length; i++) {
-					var feature = data.features[i];
-					var rings = feature.geometry.rings;   // list of rings; each ring is a list of [longitude, latitude]
-					var leafletRings = [];
-
-					for (var r = 0; r < rings.length; r++) {
-						var ring = [];
-						for (var p = 0; p < rings[r].length; p++) {
-							// Leaflet wants [latitude, longitude], so swap the order
-							ring.push([rings[r][p][1], rings[r][p][0]]);
-						}
-						leafletRings.push(ring);
-					}
-
-					var zone = feature.attributes[ZONE_FIELD];
-					var days = feature.attributes[DAYS_FIELD];
-					var polygon = L.polygon(leafletRings, {
-						color: "black",
-						weight: 2,
-						fillColor: getZoneColor(zone),
-						fillOpacity: 0.4
-					}).addTo(map);
-					polygon.bindPopup("Zone: " + zone + "<br>Trash days: " + days);
-				}
-			} catch (error) {
-				console.log("Could not load zones:", error);
-				document.getElementById("message").innerHTML = "Could not load the trash zone layer: " + error;
-			}
-		}
-		loadZones();
-
-		// ---------- 3. SEARCH AN ADDRESS ----------
-		var marker = null;
-
-		async function searchAddress() {
-			var text = document.getElementById("searchBox").value.trim();
-			var message = document.getElementById("message");
-
-			if (text === "") {
-				message.innerHTML = "Please type an address.";
-				return;
-			}
-			message.innerHTML = "Searching...";
-
-			try {
-				// Step A: turn the address into latitude and longitude (geocoding)
-				var geoUrl = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-					encodeURIComponent(text + ", Newark, NJ");
-				var geoResponse = await fetch(geoUrl);
-				var geoResults = await geoResponse.json();
-
-				if (geoResults.length === 0) {
-					message.innerHTML = "Address not found. Try adding the street type (St, Ave).";
-					return;
-				}
-				var lat = parseFloat(geoResults[0].lat);
-				var lon = parseFloat(geoResults[0].lon);
-
-				// Move the map and drop a pin
-				map.setView([lat, lon], 16);
-				if (marker !== null) {
-					map.removeLayer(marker);
-				}
-				marker = L.marker([lat, lon]).addTo(map);
-
-				// Step B: ask ArcGIS which zone polygon contains that point
-				var zoneUrl = LAYER_URL + "/query?f=json&outFields=*&returnGeometry=false" +
-					"&inSR=4326&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects" +
-					"&geometry=" + lon + "," + lat;
-				var zoneResponse = await fetch(zoneUrl);
-				var zoneData = await zoneResponse.json();
-
-				if (zoneData.error) {
-					throw new Error("ArcGIS said: " + zoneData.error.message);
-				}
-
-				if (zoneData.features.length > 0) {
-					var attrs = zoneData.features[0].attributes;
-					message.innerHTML = "This address is in Zone: " + attrs[ZONE_FIELD] +
-						" (trash days: " + attrs[DAYS_FIELD] + ")";
-				} else {
-					message.innerHTML = "This address is not inside a trash zone.";
-				}
-			} catch (error) {
-				console.log(error);
-				message.innerHTML = "Something went wrong: " + error;
-			}
-		}
+		L.marker([40.7352, -73.185]).addTo(map)
+		.bindPopup('Pop up menu! This is Downtown Newark')
+		.openPopup();
+		
+		
 	</script>
  </body>
 </html>
