@@ -1,1 +1,43 @@
+#registerForm {
+  display: flex;
+  flex-direction: column;
+  width: 30%;
+  min-width: 280px;
+  margin: 0 auto 20px auto;
+  text-align: left;
+}
 
+#registerForm label {
+  margin-top: 12px;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.formInput {
+  padding: 10px;
+  font-size: 1rem;
+  border: 1px solid black;
+}
+
+/* Not reusing .searchButton here because homeCSS.css sets it to width: 10% */
+.formButton {
+  margin-top: 20px;
+  padding: 10px;
+  font-size: 1rem;
+  background-color: teal;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.formButton:hover {
+  background-color: #111111;
+}
+
+/* Error text under the button */
+#message {
+  color: red;
+  min-height: 1.2em;
+  margin: 10px 0 0 0;
+  text-align: center;
+}
