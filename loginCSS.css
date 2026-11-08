@@ -1,0 +1,89 @@
+/* loginCSS.css */
+.login-card {
+    background-color: #ffffff;
+    border: 1px solid #a3a3a3;
+    padding: 40px;
+    width: 320px;
+    margin: 40px auto;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    text-align: left;
+}
+
+.login-card h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: #000;
+}
+
+.login-card form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-card label {
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #333;
+}
+
+.login-card input[type="email"],
+.login-card input[type="password"] {
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #a3a3a3;
+    border-radius: 2px;
+    font-size: 14px;
+    background-color: #fafafa;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.checkbox-group input[type="checkbox"] {
+    margin-right: 8px;
+    margin-bottom: 0;
+    width: auto;
+}
+
+.checkbox-group label {
+    margin-bottom: 0;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: #555555; /* Dark grey like the wireframe */
+    border: 1px solid #444;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    border-radius: 4px;
+}
+
+.login-btn:hover {
+    background-color: #333333;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.register-link a {
+    color: #006060; /* Teal to match the theme */
+    text-decoration: underline;
+}
+
+.register-link a:hover {
+    color: #000;
+}
