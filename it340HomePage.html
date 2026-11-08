@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Newark Zone Finder | Home</title>
+ 	<link href="homeCSS.css" rel="stylesheet">
+	<!-- Leaflet: a free JavaScript map library -->
+	 <!-- CSS link from: https://leafletjs.com/examples/quick-start/ -->
+	 <!-- JS link from: https://leafletjs.com/install.html-->
+	<!--
+	 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.1/dist/leaflet.css"
+		integrity="sha256-RwBOaSN3kFqUIUAZaMmmo5grrEMRXwBCe0sCRJgqydk=" crossorigin="anonymous">
+		<script src="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.1/dist/leaflet-global.js"
+		integrity="sha256-LJoXVjge1e1SC/7nC0F1sZTitcnujiT8fR9WfxzQitA=" crossorigin="anonymous"></script>
+		<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+		<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+		-->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+	<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+ </head>
+ <body>
+	<h1>Home</h1>
+	<ul class="site-nav">
+            <li><a href="it340HomePage.html" class="active" aria-current="page">Home</a></li>
+            <li><a href="Login.html">Login</a></li>
+            <li><a href="register_page.html">Register</a></li>
+            <li><a href="Calendar.html">Calendar</a></li>
+        </ul>
+	
+	<h2>Newark Trash Zones</h2>
+	<p>Enter your street address:</p>
+	
+	<div class = "centerDiv">
+		<input type="text" id="searchBox" class = "searchInput" placeholder="e.g. 323 Dr Martin Luther King Jr Blvd">
+		<button class = "searchButton">Search</button>
+		<button class = "searchButton">Save Address</button>
+		<p id="message"></p>	
+	</div>
+
+	<div id="map"></div>
+	<script>
+		// 1) Create the map object with leaflet
+		// Downtown Newark coordinates are latitiude: 40.7352, longitude: -74.185
+		// Zoom Level = 15, 0 is world view, higher values are street level view
+		// where to put api key? right now it's public
+		let map =  L.map('map').setView([40.7352, -74.185], 15);
+		var CARTO_KEY = "cb1_52ce_1_827ca30273bcc75f018361ca";
+
+		// 2) Create the tile layer. The base map tiles are served by Carto. The underlying map data is Open Street Map
+		L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=" + CARTO_KEY,
+		{
+			attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+			maxZoom: 20
+		}).addTo(map);
+
+		L.marker([40.7352, -74.185]).addTo(map)
+		.bindPopup('Pop up menu! This is Downtown Newark')
+		.openPopup();
+		
+		
+	</script>
+ </body>
+</html>
