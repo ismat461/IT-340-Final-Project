@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Document metadata and setup -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newark Zone Finder | Calendar</title>
+    <link href="homeCSS.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Site title and navigation menu -->
+    <h1>Newark Trash Calander</h1>
+    <ul class="site-nav">
+        <li><a href="it340HomePage.html">Home</a></li>
+        <li><a href="Login.html">Login</a></li>
+        <li><a href="register_page.html">Register</a></li>
+        <li><a href="Calendar.html" class="active" aria-current="page">Calendar</a></li>
+    </ul>
+
+    <!-- Main content area for the garbage collection calendar -->
+    <main class="page-content">
+        <section id="calendarSection" class="calendar-section">
+            <!-- Calendar title and instructions -->
+            <h2>Garbage Collection Calendar</h2>
+            <p class="calendar-intro">Choose your garbage zone to view the regular collection schedule.</p>
+
+            <!-- Zone selector used to choose the collection schedule -->
+            <div class="calendar-toolbar">
+                <label for="zoneSelect">Garbage zone:</label>
+                <select id="zoneSelect">
+                    <option value="">Select a zone</option>
+                    <option value="A">Zone A</option>
+                    <option value="B">Zone B</option>
+                </select>
+            </div>
+
+            <!-- Month navigation controls and current month heading -->
+            <div class="calendar-heading">
+                <button type="button" id="previousMonth" class="month-button" aria-label="Previous month">&lt;</button>
+                <h3 id="calendarMonth" aria-live="polite"></h3>
+                <button type="button" id="nextMonth" class="month-button" aria-label="Next month">&gt;</button>
+            </div>
+
+            <!-- Calendar grid containing weekday labels and generated dates -->
+            <div class="calendar-grid" id="calendarGrid" aria-label="Monthly garbage collection calendar">
+                <div class="calendar-weekday">Sun</div>
+                <div class="calendar-weekday">Mon</div>
+                <div class="calendar-weekday">Tue</div>
+                <div class="calendar-weekday">Wed</div>
+                <div class="calendar-weekday">Thu</div>
+                <div class="calendar-weekday">Fri</div>
+                <div class="calendar-weekday">Sat</div>
+            </div>
+
+            <!-- The colors used for collection types -->
+            <div class="calendar-legend">
+                <span><span class="legend-swatch trash-swatch"></span> Household trash</span>
+                <span><span class="legend-swatch yard-swatch"></span> Yard waste</span>
+                <span><span class="legend-swatch bulk-swatch"></span> Bulk pickup</span>
+            </div>
+
+            <!-- Message shown when a zone is selected or missing -->
+            <p id="calendarMessage" class="calendar-message" aria-live="polite">Select Zone A or Zone B to show its regular pickup days.</p>
+            <!-- Disclaimer and link to the official Newark collection schedule -->
+            <p class="calendar-disclaimer">Prototype schedule only. Holidays, service changes, and address-specific zone assignments are not included. Verify collection information with the City of Newark before relying on a date here:
+                <a href="https://dpw.newarknj.gov/trash-and-bulk-collection-schedule/" target="_blank" rel="noopener noreferrer">City of Newark DPW schedule</a>.
+            </p>
+        </section>
+    </main>
+    <!-- JavaScript to the calendar -->
+    <script src="calendar.js"></script>
+</body>
+</html>
