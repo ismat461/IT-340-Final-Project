@@ -78,4 +78,4 @@ CREATE TABLE saved_addresses (
 CREATE USER 'gz_backend'@'10.0.0.5' IDENTIFIED BY 'Password123!';
 
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON garbage_zone_db.* TO 'gz_backend'@'10.0.0.5';
+  ON garbage_zone_db.* TO 'gz_backend'@'10.0.0.5'; --need to put olu's BE VM's IP
