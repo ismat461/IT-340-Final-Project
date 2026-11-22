@@ -20,7 +20,7 @@ CREATE TABLE pickup_schedules (
   schedule_id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   zone_id      INT UNSIGNED NOT NULL,
   pickup_type  ENUM('garbage','recycling','bulk','yard_waste') NOT NULL,
-  day_of_week  TINYINT UNSIGNED NOT NULL,  
+  day_of_week  TINYINT UNSIGNED NOT NULL,
   notes        VARCHAR(255) NULL,
   FOREIGN KEY (zone_id) REFERENCES zones(zone_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -75,7 +75,7 @@ CREATE TABLE saved_addresses (
 --    CHANGE the IP to your BE VM's private IP
 --    CHANGE the password to a long random one
 -- -----------------------------------------------------
-CREATE USER 'gz_backend'@'10.0.0.5' IDENTIFIED BY 'Password123!';
+CREATE USER 'gz_backend'@'100.68.100.20' IDENTIFIED BY 'Password123!';
 
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON garbage_zone_db.* TO 'gz_backend'@'10.0.0.5'; --need to put olu's BE VM's IP
+  ON garbage_zone_db.* TO 'gz_backend'@'100.68.100.20;
