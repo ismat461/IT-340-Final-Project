@@ -3,36 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <!-- Linking to the separate CSS file you requested -->
-    <link href="loginCSS.css" rel="stylesheet">
+    <title>Newark Zone Finder | Login</title>
+    <link href="homeCSS.css" rel="stylesheet">
+    <style>
+        /* Specific Login Page Styles */
+        .login-card {
+            background-color: #ffffff;
+            border: 1px solid #a3a3a3;
+            padding: 40px;
+            width: 320px;
+            margin: 40px auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        .login-card h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 24px;
+            color: #000;
+        }
+        .login-card form {
+            display: flex;
+            flex-direction: column;
+        }
+        .login-card label {
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+        .login-card input[type="email"],
+        .login-card input[type="password"],
+        .login-card input[type="text"] {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #a3a3a3;
+            border-radius: 2px;
+            font-size: 14px;
+            background-color: #fafafa;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .checkbox-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 8px;
+            margin-bottom: 0;
+            width: auto;
+        }
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-size: 13px;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #006060;
+            border: 1px solid #444;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+        .login-btn:hover {
+            background-color: #333333;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .register-link a {
+            color: #006060;
+            text-decoration: underline;
+        }
+        .register-link a:hover {
+            color: #000;
+        }
+    </style>
 </head>
 <body>
-
-    <!-- Navigation Menu linking to your teammate's pages -->
-    <ul>
+    <h1>Account Login</h1>
+    <ul class="site-nav">
         <li><a href="it340HomePage.html">Home</a></li>
-        <li><a href="login_page.html" class="active">Login</a></li>
+        <li><a href="LoginPage.html" class="active" aria-current="page">Login</a></li>
         <li><a href="register_page.html">Register</a></li>
+        <li><a href="Calendar.html">Calendar</a></li>
     </ul>
 
-    <!-- Centered Login Box -->
-    <div class="centerDiv">
+    <div class="login-card">
         <h2>Login</h2>
-        
-        <form action="#" method="POST">
+
+        <form id="loginForm">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" class="formInput" required>
-            
+            <input type="email" id="email" name="email" required>
+
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="formInput" required>
-            
-            <div class="checkbox-group">
-                <input type="checkbox" id="remember" name="remember">
-                <label for="remember">Remember me</label>
+            <input type="password" id="password" name="password" required>
+
+            <div class="checkbox-row">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="show-password" onclick="togglePassword()">
+                    <label for="show-password">Show password</label>
+                </div>
             </div>
-            
-            <button type="submit" class="formButton">Login</button>
+
+            <button type="submit" class="login-btn">Login</button>
+            <p id="message"></p>
         </form>
 
         <div class="register-link">
@@ -40,5 +130,40 @@
         </div>
     </div>
 
+    <script>
+    // Toggle password visibility
+    function togglePassword() {
+        var pwdInput = document.getElementById("password");
+        pwdInput.type = (pwdInput.type === "password") ? "text" : "password";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function(event) {
+        event.preventDefault(); // Stop the page from refreshing
+
+        var email = document.getElementById("email").value;
+        var password = document.getElementById("password").value;
+        var message = document.getElementById("message");
+
+        try {
+            var response = await fetch("http://100.68.100.20:5000/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email, password: password })
+            });
+
+            var result = await response.json();
+
+            if (response.ok) {
+                sessionStorage.setItem("first_name", result.first_name);
+                message.textContent = result.message;
+                window.location.href = "it340HomePage.html";
+            } else {
+                message.textContent = result.error;
+            }
+        } catch (error) {
+            message.textContent = "Could not connect to the backend.";
+        }
+    });
+</script>
 </body>
 </html>
