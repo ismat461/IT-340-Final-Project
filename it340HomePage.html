@@ -29,6 +29,8 @@
         </ul>
 	
 	<h2>Newark Trash Zones</h2>
+	<!-- M2 Account stuff-->
+	<p id="welcomeMessage" hidden></p>
 	<p>Enter your street address:</p>
 	
 	<div class = "centerDiv">
@@ -39,7 +41,15 @@
 	</div>
 
 	<div id="map"></div>
-	<script>
+	<!-- M2 Account stuff-->
+<script>
+		var firstName = sessionStorage.getItem("first_name");
+		if (firstName) {
+			var welcomeMessage = document.getElementById("welcomeMessage");
+			welcomeMessage.textContent = "Hello, " + firstName + "!";
+			welcomeMessage.hidden = false;
+		}
+
 		// ---------- SETTINGS ----------
 		var LAYER_URL = "https://services1.arcgis.com/WAUuvHqqP3le2PMh/arcgis/rest/services/TrashZones/FeatureServer/0";
 		// Field names from the layer's ?f=pjson page

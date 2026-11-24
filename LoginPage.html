@@ -152,8 +152,13 @@
             });
 
             var result = await response.json();
-
+//M2_Account 
             if (response.ok) {
+                if (typeof result.first_name === "string" && result.first_name.trim()) {
+                    sessionStorage.setItem("first_name", result.first_name.trim());
+                } else {
+                    sessionStorage.removeItem("first_name");
+                }
                 message.textContent = result.message;
                 window.location.href = "it340HomePage.html";
             } else {
