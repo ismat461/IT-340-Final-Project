@@ -1,12 +1,13 @@
 -- =====================================================
 -- Garbage Zone DB schema
 -- =====================================================
+CREATE DATABASE IF NOT EXISTS garbage_zone_db;
 USE garbage_zone_db;
 
 -- -----------------------------------------------------
 -- 1. ZONES: the garbage zones in Newark
 -- -----------------------------------------------------
-CREATE TABLE zones (
+CREATE TABLE IF NOT EXISTS zones (
   zone_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   zone_name   VARCHAR(50) NOT NULL UNIQUE,
   description VARCHAR(255) NULL
@@ -16,7 +17,7 @@ CREATE TABLE zones (
 -- 2. PICKUP_SCHEDULES: which day each zone gets which pickup
 --    (the calendar export reads from this table)
 -- -----------------------------------------------------
-CREATE TABLE pickup_schedules (
+CREATE TABLE IF NOT EXISTS pickup_schedules (
   schedule_id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   zone_id      INT UNSIGNED NOT NULL,
   pickup_type  ENUM('garbage','recycling','bulk','yard_waste') NOT NULL,
@@ -28,7 +29,7 @@ CREATE TABLE pickup_schedules (
 -- -----------------------------------------------------
 -- 3. USERS: account info (email is the username)
 -- -----------------------------------------------------
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   user_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   first_name     VARCHAR(50)  NOT NULL,
   last_name      VARCHAR(50)  NOT NULL,
@@ -41,7 +42,7 @@ CREATE TABLE users (
 -- -----------------------------------------------------
 -- 4. EMAIL_VERIFICATION_TOKENS: for the "verify your email" link
 -- -----------------------------------------------------
-CREATE TABLE email_verification_tokens (
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
   token_id    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id     INT UNSIGNED NOT NULL,
   token_hash  CHAR(64) NOT NULL UNIQUE,      -- hash of the token emailed to the user
@@ -53,7 +54,7 @@ CREATE TABLE email_verification_tokens (
 -- -----------------------------------------------------
 -- 5. SAVED_ADDRESSES: addresses a user saves + their zone
 -- -----------------------------------------------------
-CREATE TABLE saved_addresses (
+CREATE TABLE IF NOT EXISTS saved_addresses (
   address_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id        INT UNSIGNED NOT NULL,
   zone_id        INT UNSIGNED NULL,          -- NULL if no zone was found
@@ -72,10 +73,10 @@ CREATE TABLE saved_addresses (
 
 -- -----------------------------------------------------
 -- 6. BACKEND USER: limited account the BE VM will connect with
---    CHANGE the IP to your BE VM's private IP
---    CHANGE the password to a long random one
 -- -----------------------------------------------------
-CREATE USER 'gz_backend'@'100.68.100.20' IDENTIFIED BY 'Password123!';
+CREATE USER IF NOT EXISTS 'gz_backend'@'100.68.100.20' IDENTIFIED BY 'Password123!';
 
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON garbage_zone_db.* TO 'gz_backend'@'100.68.100.20;
+  ON garbage_zone_db.* TO 'gz_backend'@'100.68.100.20';
+
+FLUSH PRIVILEGES;
