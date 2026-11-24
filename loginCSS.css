@@ -1,55 +1,15 @@
 /* loginCSS.css */
-
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f2; 
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100vh;
-}
-
-/* Navigation Menu (Matching teammate's structure) */
-ul {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background-color: #333;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-li a {
-    display: block;
-    color: white;
-    text-align: center;
-    padding: 14px 16px;
-    text-decoration: none;
-}
-
-li a:hover {
-    background-color: #111;
-}
-
-li a.active {
-    background-color: #555;
-}
-
-/* Login Box Container */
-.centerDiv {
+.login-card {
     background-color: #ffffff;
     border: 1px solid #a3a3a3;
     padding: 40px;
     width: 320px;
-    margin-top: 10vh;
+    margin: 40px auto;
     box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    text-align: left;
 }
 
-.centerDiv h2 {
+.login-card h2 {
     text-align: center;
     margin-top: 0;
     margin-bottom: 25px;
@@ -57,28 +17,29 @@ li a.active {
     color: #000;
 }
 
-/* Form Elements */
-form {
+.login-card form {
     display: flex;
     flex-direction: column;
 }
 
-label {
+.login-card label {
     margin-bottom: 5px;
     font-size: 14px;
     color: #333;
 }
 
-.formInput {
+.login-card input[type="email"],
+.login-card input[type="password"] {
     padding: 10px;
     margin-bottom: 15px;
     border: 1px solid #a3a3a3;
     border-radius: 2px;
     font-size: 14px;
     background-color: #fafafa;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-/* Remember Me Checkbox */
 .checkbox-group {
     display: flex;
     align-items: center;
@@ -88,30 +49,30 @@ label {
 .checkbox-group input[type="checkbox"] {
     margin-right: 8px;
     margin-bottom: 0;
+    width: auto;
 }
 
 .checkbox-group label {
     margin-bottom: 0;
 }
 
-/* Login Button */
-.formButton {
+.login-btn {
     width: 100%;
     padding: 10px;
-    background-color: #e0e0e0;
-    border: 1px solid #a3a3a3;
-    color: #000;
+    background-color: #555555; /* Dark grey like the wireframe */
+    border: 1px solid #444;
+    color: #ffffff;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 10px;
+    border-radius: 4px;
 }
 
-.formButton:hover {
-    background-color: #d0d0d0;
+.login-btn:hover {
+    background-color: #333333;
 }
 
-/* Footer Link */
 .register-link {
     text-align: center;
     margin-top: 20px;
@@ -119,7 +80,7 @@ label {
 }
 
 .register-link a {
-    color: #333;
+    color: #006060; /* Teal to match the theme */
     text-decoration: underline;
 }
 

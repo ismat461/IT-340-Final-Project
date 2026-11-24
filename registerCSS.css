@@ -19,7 +19,6 @@
   border: 1px solid black;
 }
 
-/* Not reusing .searchButton here because homeCSS.css sets it to width: 10% */
 .formButton {
   margin-top: 20px;
   padding: 10px;
@@ -34,7 +33,6 @@
   background-color: #111111;
 }
 
-/* Error text under the button */
 #message {
   color: red;
   min-height: 1.2em;
