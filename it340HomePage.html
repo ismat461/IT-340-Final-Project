@@ -21,13 +21,16 @@
  </head>
  <body>
 	<h1>Home</h1>
+	<button id="logoutBtn" class="logout-btn" onclick="logOut()" hidden>Log Out</button>
 	<ul class="site-nav">
             <li><a href="it340HomePage.html" class="active" aria-current="page">Home</a></li>
             <li><a href="LoginPage.html">Login</a></li>
             <li><a href="register_page.html">Register</a></li>
             <li><a href="Calendar.html">Calendar</a></li>
         </ul>
-	
+
+	<!-- M2 Account stuff-->
+	<h2 id="welcomeMessage" hidden></h2>
 	<h2>Newark Trash Zones</h2>
 	<p>Enter your street address:</p>
 	
@@ -39,7 +42,21 @@
 	</div>
 
 	<div id="map"></div>
-	<script>
+	<!-- M2 Account stuff-->
+<script>
+		var firstName = sessionStorage.getItem("first_name");
+		if (firstName) {
+			var welcomeMessage = document.getElementById("welcomeMessage");
+			welcomeMessage.textContent = "Welcome, " + firstName + "!";
+			welcomeMessage.hidden = false;
+			document.getElementById("logoutBtn").hidden = false;
+		}
+
+		function logOut() {
+			sessionStorage.clear();
+			window.location.href = "LoginPage.html";
+		}
+
 		// ---------- SETTINGS ----------
 		var LAYER_URL = "https://services1.arcgis.com/WAUuvHqqP3le2PMh/arcgis/rest/services/TrashZones/FeatureServer/0";
 		// Field names from the layer's ?f=pjson page

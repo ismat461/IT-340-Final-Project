@@ -154,6 +154,7 @@
             var result = await response.json();
 
             if (response.ok) {
+                sessionStorage.setItem("first_name", result.first_name);
                 message.textContent = result.message;
                 window.location.href = "it340HomePage.html";
             } else {

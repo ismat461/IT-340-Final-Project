@@ -67,7 +67,10 @@ def login():
 
         # Check if the user exists and the hashed password matches
         if user and check_password_hash(user["password_hash"], password):
-            return jsonify({"message": "Login successful!"}), 200
+            return jsonify({
+                "message": "Login successful!",
+                "first_name": user["first_name"]
+            }), 200
         else:
             return jsonify({"error": "Wrong email or password."}), 401
 

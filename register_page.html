@@ -73,7 +73,9 @@
             var result = await response.json();
 
             if (response.ok) {
+                sessionStorage.setItem("first_name", firstName);
                 message.textContent = result.message;
+                window.location.href = "it340HomePage.html";
             } else {
                 message.textContent = result.error;
             }
