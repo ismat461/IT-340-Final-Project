@@ -15,6 +15,18 @@ def connect_db():
         database="garbage_zone_db",
         connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
     )
+   
+# UNCOMMENT FOR NODE EVERYTIME WE WANT TO USE IT    
+'''
+def connect_db():
+    return mysql.connector.connect(
+        host="100.68.100.30",
+        user="backend_node",
+        password="Password123!",
+        database="garbage_zone_db",
+        connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
+    )
+'''
 
 # 1. Registration: Create a new user account
 @app.route("/register", methods=["POST"])

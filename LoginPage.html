@@ -1,3 +1,5 @@
+<script src="switchNodeBE.js"></script>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,7 +147,7 @@
         var message = document.getElementById("message");
 
         try {
-            var response = await fetch("http://100.68.100.20:5000/login", {
+            var response = await fetch(API_BASE + "/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: email, password: password })
