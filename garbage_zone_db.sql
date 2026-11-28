@@ -79,4 +79,9 @@ CREATE USER IF NOT EXISTS 'gz_backend'@'100.68.100.20' IDENTIFIED BY 'Password12
 GRANT SELECT, INSERT, UPDATE, DELETE
   ON garbage_zone_db.* TO 'gz_backend'@'100.68.100.20';
 
+CREATE USER IF NOT EXISTS 'gz_frontend'@'100.68.100.10' IDENTIFIED BY 'Password123!';
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON garbage_zone_db.* TO 'gz_frontend'@'100.68.100.10';
+
 FLUSH PRIVILEGES;
