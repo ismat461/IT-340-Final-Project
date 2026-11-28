@@ -28,6 +28,11 @@ def connect_db():
     )
 '''
 
+# Testing FE and Backend Node connection
+@app.route("/ping")
+def ping():
+	return jsonify({"status": "node okay. FE -> BE, DB is off"})
+
 # 1. Registration: Create a new user account
 @app.route("/register", methods=["POST"])
 def register():
