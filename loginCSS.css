@@ -1,4 +1,44 @@
-/* loginCSS.css */
+h1 {
+ color: black;
+}
+
+html {
+    margin: 0;
+    height: 100%;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    height: 100%;
+    text-align: center;
+}
+
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  background-color: teal;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+ul li a {
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+ul li a:hover {
+  background-color: #111111;
+}
+
+.active {
+    background-color: #111111;
+}
+
 .login-card {
     background-color: #ffffff;
     border: 1px solid #a3a3a3;
@@ -8,7 +48,6 @@
     box-shadow: 0 4px 8px rgba(0,0,0,0.05);
     text-align: left;
 }
-
 .login-card h2 {
     text-align: center;
     margin-top: 0;
@@ -16,20 +55,18 @@
     font-size: 24px;
     color: #000;
 }
-
 .login-card form {
     display: flex;
     flex-direction: column;
 }
-
 .login-card label {
     margin-bottom: 5px;
     font-size: 14px;
     color: #333;
 }
-
 .login-card input[type="email"],
-.login-card input[type="password"] {
+.login-card input[type="password"],
+.login-card input[type="text"] {
     padding: 10px;
     margin-bottom: 15px;
     border: 1px solid #a3a3a3;
@@ -39,27 +76,28 @@
     width: 100%;
     box-sizing: border-box;
 }
-
+.checkbox-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
 .checkbox-group {
     display: flex;
     align-items: center;
-    margin-bottom: 20px;
 }
-
 .checkbox-group input[type="checkbox"] {
     margin-right: 8px;
     margin-bottom: 0;
     width: auto;
 }
-
 .checkbox-group label {
     margin-bottom: 0;
+    font-size: 13px;
 }
-
 .login-btn {
     width: 100%;
     padding: 10px;
-    background-color: #555555; /* Dark grey like the wireframe */
+    background-color: #006060;
     border: 1px solid #444;
     color: #ffffff;
     font-size: 16px;
@@ -68,22 +106,18 @@
     margin-top: 10px;
     border-radius: 4px;
 }
-
 .login-btn:hover {
     background-color: #333333;
 }
-
 .register-link {
     text-align: center;
     margin-top: 20px;
     font-size: 14px;
 }
-
 .register-link a {
-    color: #006060; /* Teal to match the theme */
+    color: #006060;
     text-decoration: underline;
 }
-
 .register-link a:hover {
     color: #000;
 }

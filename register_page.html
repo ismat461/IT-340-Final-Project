@@ -7,7 +7,6 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Register</title>
-	<link href="homeCSS.css" rel="stylesheet">
 	<link href="registerCSS.css" rel="stylesheet">
  </head>
  <body>
@@ -46,47 +45,10 @@
 	</div>
 
 	<script>
-    document.getElementById("registerForm").addEventListener("submit", async function(event) {
-        event.preventDefault(); // Stop the page from refreshing
-
-        var firstName = document.getElementById("firstName").value;
-        var lastName = document.getElementById("lastName").value;
-        var email = document.getElementById("email").value;
-        var password = document.getElementById("password").value;
-        var confirmPassword = document.getElementById("confirmPassword").value;
-        var message = document.getElementById("message");
-
-        if (password !== confirmPassword) {
-            message.textContent = "Passwords do not match.";
-            return;
-        }
-
-        try {
-            var response = await fetch(API_BASE + "/register", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    firstName: firstName,
-                    lastName: lastName,
-                    email: email,
-                    password: password
-                })
-            });
-
-            var result = await response.json();
-            
-	    // Message = Account created! You can now log in.
-            if (response.ok) {
-                message.textContent = result.message;
-                register();
-            } else {
-                message.textContent = result.error;
-            }
-        } catch (error) {
-            message.textContent = "Could not connect to the backend server.";
-        }
-    });
-</script>
+    		register();
+    		// Can redirect if we want to later
+		//window.location.href = "LoginPage.html";
+	</script>
    
  </body>
 </html>

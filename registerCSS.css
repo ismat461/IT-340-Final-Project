@@ -1,3 +1,44 @@
+h1 {
+ color: black;
+}
+
+html {
+    margin: 0;
+    height: 100%;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    height: 100%;
+    text-align: center;
+}
+
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  background-color: teal;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+ul li a {
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+ul li a:hover {
+  background-color: #111111;
+}
+
+.active {
+    background-color: #111111;
+}
+
 #registerForm {
   display: flex;
   flex-direction: column;
