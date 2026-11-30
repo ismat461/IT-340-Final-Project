@@ -6,7 +6,9 @@ import mysql.connector
 app = Flask(__name__)
 CORS(app)  # Allows communication between frontend and backend VMs
 
+
 # Function to connect to the MySQL database
+
 def connect_db():
     return mysql.connector.connect(
         host="100.68.100.30",
@@ -15,7 +17,7 @@ def connect_db():
         database="garbage_zone_db",
         connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
     )
-   
+  
 # UNCOMMENT FOR NODE EVERYTIME WE WANT TO USE IT    
 '''
 def connect_db():
@@ -27,7 +29,6 @@ def connect_db():
         connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
     )
 '''
-
 # Testing FE and Backend Node connection
 @app.route("/ping")
 def ping():
@@ -84,11 +85,15 @@ def login():
 
         # Check if the user exists and the hashed password matches
         if user and check_password_hash(user["password_hash"], password):
+            # Persistent log in cookie, server side for Remember Me
+            session['logged_in'] = True;
             return jsonify({
                 "message": "Login successful!",
                 "first_name": user["first_name"]
             }), 200
+            
         else:
+            session['logged_in'] = False;
             return jsonify({"error": "Wrong email or password."}), 401
 
     except Exception as e:
