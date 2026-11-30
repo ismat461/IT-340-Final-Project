@@ -8,6 +8,7 @@ function showLoggedInUI() {
 		welcomeMessage.textContent = "Welcome, " + firstName + "!";
 		welcomeMessage.hidden = false;
 		logoutBtn.hidden = false;
+		// TODO: hide the register and login page links on the nav bar- ISMAT
 	} else {
 		welcomeMessage.textContent = "";
 		welcomeMessage.hidden = true;
