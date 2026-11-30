@@ -1,3 +1,4 @@
+
 // ---------- SETTINGS ----------
 var LAYER_URL = "https://services1.arcgis.com/WAUuvHqqP3le2PMh/arcgis/rest/services/TrashZones/FeatureServer/0";
 // Field names from the layer's ?f=pjson page

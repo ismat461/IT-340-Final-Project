@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Newark Zone Finder | Home</title>
  	<link href="homeCSS.css" rel="stylesheet">
-	<!-- Leaflet: a free JavaScript map library -->
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
-	<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-	<script src="browserSession.js"> showLoggedInUI();</script>
-	<script src="buildMap.js"></script>
  </head>
  <body>
 	<h1>Home</h1>
@@ -35,8 +31,12 @@
 	</div>
 
 	<div id="map"></div>
-<script>
-	loadZones();	
-</script>
+	<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+	<script src="browserSession.js"></script>
+	<script src="buildMap.js"></script>
+	<script>
+		showLoggedInUI();
+		loadZones();	
+	</script>
  </body>
 </html>
