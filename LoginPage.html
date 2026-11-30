@@ -6,92 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Newark Zone Finder | Login</title>
-    <link href="homeCSS.css" rel="stylesheet">
-    <style>
-        /* Specific Login Page Styles */
-        .login-card {
-            background-color: #ffffff;
-            border: 1px solid #a3a3a3;
-            padding: 40px;
-            width: 320px;
-            margin: 40px auto;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-            text-align: left;
-        }
-        .login-card h2 {
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 25px;
-            font-size: 24px;
-            color: #000;
-        }
-        .login-card form {
-            display: flex;
-            flex-direction: column;
-        }
-        .login-card label {
-            margin-bottom: 5px;
-            font-size: 14px;
-            color: #333;
-        }
-        .login-card input[type="email"],
-        .login-card input[type="password"],
-        .login-card input[type="text"] {
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid #a3a3a3;
-            border-radius: 2px;
-            font-size: 14px;
-            background-color: #fafafa;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .checkbox-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-        }
-        .checkbox-group input[type="checkbox"] {
-            margin-right: 8px;
-            margin-bottom: 0;
-            width: auto;
-        }
-        .checkbox-group label {
-            margin-bottom: 0;
-            font-size: 13px;
-        }
-        .login-btn {
-            width: 100%;
-            padding: 10px;
-            background-color: #006060;
-            border: 1px solid #444;
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-            border-radius: 4px;
-        }
-        .login-btn:hover {
-            background-color: #333333;
-        }
-        .register-link {
-            text-align: center;
-            margin-top: 20px;
-            font-size: 14px;
-        }
-        .register-link a {
-            color: #006060;
-            text-decoration: underline;
-        }
-        .register-link a:hover {
-            color: #000;
-        }
-    </style>
+    <link href="loginCSS.css" rel="stylesheet">
 </head>
 <body>
     <h1>Account Login</h1>
@@ -132,40 +47,8 @@
         </div>
     </div>
 
-    <script>
-    // Toggle password visibility
-    function togglePassword() {
-        var pwdInput = document.getElementById("password");
-        pwdInput.type = (pwdInput.type === "password") ? "text" : "password";
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async function(event) {
-        event.preventDefault(); // Stop the page from refreshing
-
-        var email = document.getElementById("email").value;
-        var password = document.getElementById("password").value;
-        var message = document.getElementById("message");
-
-        try {
-            var response = await fetch(API_BASE + "/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: email, password: password })
-            });
-
-            var result = await response.json();
-
-            if (response.ok) {
-                sessionStorage.setItem("first_name", result.first_name);
-                message.textContent = result.message;
-                window.location.href = "it340HomePage.html";
-            } else {
-                message.textContent = result.error;
-            }
-        } catch (error) {
-            message.textContent = "Could not connect to the backend.";
-        }
-    });
-</script>
+    	<script>
+    		login();
+	</script>
 </body>
 </html>
