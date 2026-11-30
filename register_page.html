@@ -74,11 +74,11 @@
             });
 
             var result = await response.json();
-
+            
+	    // Message = Account created! You can now log in.
             if (response.ok) {
-                sessionStorage.setItem("first_name", firstName);
                 message.textContent = result.message;
-                window.location.href = "it340HomePage.html";
+                window.location.href = "LoginPage.html";
             } else {
                 message.textContent = result.error;
             }
