@@ -6,18 +6,9 @@
   <title>Newark Zone Finder | Home</title>
  	<link href="homeCSS.css" rel="stylesheet">
 	<!-- Leaflet: a free JavaScript map library -->
-	 <!-- CSS link from: https://leafletjs.com/examples/quick-start/ -->
-	 <!-- JS link from: https://leafletjs.com/install.html-->
-	<!--
-	 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.1/dist/leaflet.css"
-		integrity="sha256-RwBOaSN3kFqUIUAZaMmmo5grrEMRXwBCe0sCRJgqydk=" crossorigin="anonymous">
-		<script src="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.1/dist/leaflet-global.js"
-		integrity="sha256-LJoXVjge1e1SC/7nC0F1sZTitcnujiT8fR9WfxzQitA=" crossorigin="anonymous"></script>
-		<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-		<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-		-->
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
 	<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+	<script src="browserSession.js"></script>
  </head>
  <body>
 	<h1>Home</h1>
@@ -28,6 +19,7 @@
             <li><a href="register_page.html">Register</a></li>
             <li><a href="Calendar.html">Calendar</a></li>
         </ul>
+
 
 	<!-- M2 Account stuff-->
 	<h2 id="welcomeMessage" hidden></h2>
@@ -42,20 +34,7 @@
 	</div>
 
 	<div id="map"></div>
-	<!-- M2 Account stuff-->
 <script>
-		var firstName = sessionStorage.getItem("first_name");
-		if (firstName) {
-			var welcomeMessage = document.getElementById("welcomeMessage");
-			welcomeMessage.textContent = "Welcome, " + firstName + "!";
-			welcomeMessage.hidden = false;
-			document.getElementById("logoutBtn").hidden = false;
-		}
-
-		function logOut() {
-			sessionStorage.clear();
-			window.location.href = "LoginPage.html";
-		}
 
 		// ---------- SETTINGS ----------
 		var LAYER_URL = "https://services1.arcgis.com/WAUuvHqqP3le2PMh/arcgis/rest/services/TrashZones/FeatureServer/0";
