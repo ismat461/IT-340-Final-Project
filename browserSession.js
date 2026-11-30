@@ -15,7 +15,7 @@ function showLoggedInUI() {
 }
 
 function register() {
-	// Can redirect if we want to
+	// Can redirect if we want to later
 	//window.location.href = "LoginPage.html";
 }
 
