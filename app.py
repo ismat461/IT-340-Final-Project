@@ -86,14 +86,14 @@ def login():
         # Check if the user exists and the hashed password matches
         if user and check_password_hash(user["password_hash"], password):
             # Persistent log in cookie, server side for Remember Me
-            session['logged_in'] = True;
+            #session['logged_in'] = True;
             return jsonify({
                 "message": "Login successful!",
                 "first_name": user["first_name"]
             }), 200
             
         else:
-            session['logged_in'] = False;
+            #session['logged_in'] = False;
             return jsonify({"error": "Wrong email or password."}), 401
 
     except Exception as e:
