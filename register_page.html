@@ -78,7 +78,7 @@
 	    // Message = Account created! You can now log in.
             if (response.ok) {
                 message.textContent = result.message;
-                window.location.href = "LoginPage.html";
+                register();
             } else {
                 message.textContent = result.error;
             }

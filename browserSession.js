@@ -14,6 +14,11 @@ function showLoggedInUI() {
 	}
 }
 
+function register() {
+	// Can redirect if we want to
+	//window.location.href = "LoginPage.html";
+}
+
 function logIn(firstName) {
 	sessionStorage.setItem("first_name", firstName);
         window.location.href = "it340HomePage.html";
