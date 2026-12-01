@@ -37,6 +37,13 @@
 			<label for="confirmPassword">Re-enter Password</label>
 			<input type="password" id="confirmPassword" name="confirmPassword" class="formInput" placeholder="Re-enter your password" minlength="8" required>
 
+
+			
+			<div class="show-password-toggle">
+				<input type="checkbox" id="show-password" onclick="toggleRegisterPasswords()">
+				<label for="show-password">Show password</label>
+			</div>
+
 			<button type="submit" class="formButton">Register</button>
 		</form>
 		<p id="message"></p>

@@ -60,6 +60,18 @@ ul li a:hover {
   border: 1px solid black;
 }
 
+
+
+.show-password-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;}
+
+#registerForm .show-password-toggle label {
+  margin: 0;
+  font-weight: normal;}
+
 .formButton {
   margin-top: 20px;
   padding: 10px;

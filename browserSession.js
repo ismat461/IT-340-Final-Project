@@ -61,6 +61,12 @@ function togglePassword() {
         var pwdInput = document.getElementById("password");
         pwdInput.type = (pwdInput.type === "password") ? "text" : "password";
 }
+//M3-This function toggles the password visibility on the register page
+function toggleRegisterPasswords() {
+	var inputType = document.getElementById("show-password").checked ? "text" : "password";
+	document.getElementById("password").type = inputType;
+	document.getElementById("confirmPassword").type = inputType;
+}
 
 function login() {
 	document.getElementById("loginForm").addEventListener("submit", async function(event) {
@@ -95,6 +101,3 @@ function logOut() {
 	sessionStorage.clear();
 	window.location.href = "LoginPage.html";
 }
-
-
-
