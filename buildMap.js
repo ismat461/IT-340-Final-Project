@@ -13,6 +13,7 @@ L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?k
 attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
 maxZoom: 19
 }).addTo(map);
+var zoneLayer = L.featureGroup().addTo(map);
 
 // ---------- 2. LOAD THE ZONE POLYGONS FROM THE ARCGIS API ----------
 function getZoneColor(zoneName) {
@@ -56,12 +57,27 @@ async function loadZones() {
 				weight: 2,
 				fillColor: getZoneColor(zone),
 				fillOpacity: 0.4
-			}).addTo(map);
+			});
+			zoneLayer.addLayer(polygon);
 			polygon.bindPopup("Zone: " + zone + "<br>Trash days: " + days);
 		}
 	} catch (error) {
 		console.log("Could not load zones:", error);
 		document.getElementById("message").innerHTML = "Could not load the trash zone layer: " + error;
+	}
+}
+
+//M3 function for zone toggle (remove or add zones layer to map)
+function toggleZoneLayer() {
+	var button = document.getElementById("toggleZonesButton");
+	if (map.hasLayer(zoneLayer)) {
+		map.removeLayer(zoneLayer);
+		button.textContent = "Show Zones";
+		button.setAttribute("aria-pressed", "false");
+	} else {
+		map.addLayer(zoneLayer);
+		button.textContent = "Hide Zones";
+		button.setAttribute("aria-pressed", "true");
 	}
 }
 

@@ -21,11 +21,13 @@
 	<!-- M2 Account stuff-->
 	<h2 id="welcomeMessage" hidden></h2>
 	<h2>Newark Trash Zones</h2>
-	<p>Enter your street address:</p>
+	<p>Enter your street address</p>
 	
 	<div class = "centerDiv">
 		<input type="text" id="searchBox" class = "searchInput" placeholder="e.g. 323 Dr Martin Luther King Jr Blvd">
 		<button onclick="searchAddress()" class = "searchButton">Search</button>
+		<!-- M3 Zone toggle-->
+		<button id="toggleZonesButton" class="searchButton" type="button" aria-pressed="true" onclick="toggleZoneLayer()">Hide Zone</button>
 		<button class = "searchButton">Save Address</button>
 		<p id="message"></p>	
 	</div>
