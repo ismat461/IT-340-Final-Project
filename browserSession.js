@@ -1,19 +1,25 @@
 // Milestone 2
-function showLoggedInUI() {
-	var firstName = sessionStorage.getItem("first_name");
+// why is the function async?
+async function showLoggedInUI() {
 	var welcomeMessage = document.getElementById("welcomeMessage");
 	var logoutBtn = document.getElementById("logoutBtn");
-	// if logged in
-	if (firstName) {
-		welcomeMessage.textContent = "Welcome, " + firstName + "!";
-		welcomeMessage.hidden = false;
-		logoutBtn.hidden = false;
-		// TODO: hide the register and login page links on the nav bar- ISMAT
-	} else {
+	try {
+		var response = await fetch(API_BASE + "/checkIsLoggedIn");
+		var result = await response.json();
+		if (result.logged_in) {
+			welcomeMessage.textContent = "Welcome, " + result.first_name + "!";
+			welcomeMessage.hidden = false;
+			logoutBtn.hidden = false;
+			// TODO: hide the register and login page links on the nav bar- ISMAT
+		}
+	
+	} catch (error) {
+		// if the backend is down, fall through to the logged out UI
 		welcomeMessage.textContent = "";
 		welcomeMessage.hidden = true;
 		logoutBtn.hidden = true;
 	}
+	
 }
 
 function register() {
@@ -73,7 +79,11 @@ function login() {
 	    	var response = await fetch(API_BASE + "/login", {
 	    		method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email: email, password: password })
+			body: JSON.stringify({
+			 email: email, 
+			 password: password, 
+			 remember: document.getElementById("remember").checked
+			 })
 		});
 
 		var result = await response.json();
@@ -81,7 +91,8 @@ function login() {
 		if (response.ok) {
 			// Message = Login successful!
 			message.textContent = result.message;
-			sessionStorage.setItem("first_name", result.first_name);      
+			// removed the session storage call
+			//sessionStorage.setItem("first_name", result.first_name);      
 		} else {
 			message.textContent = result.error;
 		}
@@ -91,8 +102,9 @@ function login() {
     	});	      
 }
 
-function logOut() {
-	sessionStorage.clear();
+async function logOut() {
+	await fetch(API_BASE + "/logout", {method: "POST"});
+	
 	window.location.href = "LoginPage.html";
 }
 
