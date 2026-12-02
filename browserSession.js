@@ -1,4 +1,7 @@
 // Milestone 2
+API_BASE = "/api-be";
+//API_BASE = "/api-node";
+
 // why is the function async?
 async function showLoggedInUI() {
 	var welcomeMessage = document.getElementById("welcomeMessage");
@@ -90,9 +93,7 @@ function login() {
 
 		if (response.ok) {
 			// Message = Login successful!
-			message.textContent = result.message;
-			// removed the session storage call
-			//sessionStorage.setItem("first_name", result.first_name);      
+			message.textContent = result.message;     
 		} else {
 			message.textContent = result.error;
 		}

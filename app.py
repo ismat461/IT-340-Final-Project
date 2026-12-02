@@ -16,9 +16,8 @@ app.config.update(
 	PERMANENT_SESSION_LIFETIME=timedelta(days=30),#Remember me cookie lasts for 30 days
 )
 
-# Credentials need an explicit origin, not "*" for Remember Me
 # Allows communication between frontend and backend VMs
-CORS(app, supports_credentials=True, origins =["http://100.68.100.10"])  
+# CORS no longer required because FE has a proxy for the BE
 
 # Function to connect to the MySQL database
 

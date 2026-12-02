@@ -1,4 +1,4 @@
-API_BASE = "/api-be";
-//API_BASE = "/api-node";
+//API_BASE = "/api-be";
+API_BASE = "/api-node";
 
 
