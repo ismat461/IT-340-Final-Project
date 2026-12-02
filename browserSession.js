@@ -2,7 +2,7 @@
 API_BASE = "/api-be";
 //API_BASE = "/api-node";
 
-// why is the function async?
+// why is the function async? waits for the backend server to respond without freezing the page
 async function showLoggedInUI() {
 	var welcomeMessage = document.getElementById("welcomeMessage");
 	var logoutBtn = document.getElementById("logoutBtn");

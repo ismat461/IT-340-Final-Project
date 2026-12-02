@@ -16,8 +16,7 @@ app.config.update(
 	PERMANENT_SESSION_LIFETIME=timedelta(days=30),#Remember me cookie lasts for 30 days
 )
 
-# Allows communication between frontend and backend VMs
-# CORS no longer required because FE has a proxy for the BE
+# CORS no longer required because of the FE -> BE proxy
 
 # Function to connect to the MySQL database
 
@@ -108,7 +107,7 @@ def login():
             session.clear() # Wipe out previous cookies/users before setting the new cookie
             session["email"] = user["email"]
             session["first_name"] = user["first_name"] 
-            session.permanent = remember # Where does permanent come from?
+            session.permanent = remember # Where does permanent come from? it comes from the session library, and permanent is a field of a session object
             				  # if rememberME checked, make 30 day cookie. else, session ends with browser
             return jsonify({
                 "message": "Login successful!",
@@ -116,7 +115,6 @@ def login():
             }), 200
             
         else:
-            #session['logged_in'] = False;
             return jsonify({"error": "Wrong email or password."}), 401
 
     except Exception as e:
