@@ -19,7 +19,7 @@ app.config.update(
 # CORS no longer required because of the FE -> BE proxy
 
 # Function to connect to the MySQL database
-
+# Suknain Backend Function
 def connect_db():
     return mysql.connector.connect(
         host="100.68.100.30",
@@ -29,10 +29,33 @@ def connect_db():
         connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
     )
 '''
-# UNCOMMENT FOR NODE EVERYTIME WE WANT TO USE IT    
+# UNCOMMENT FOR NODE EVERYTIME WE WANT TO USE IT
+# Suknain Database Functions    
 def connect_db():
     return mysql.connector.connect(
         host="100.68.100.30",
+        user="backend_node",
+        password="Password123!",
+        database="garbage_zone_db",
+        connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
+    )
+'''
+# Ismat Database Functions
+'''
+def connect_db():
+    return mysql.connector.connect(
+        host="100.68.100.31",
+        user="gz_backend",
+        password="Password123!",
+        database="garbage_zone_db",
+        connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
+    )
+'''
+'''
+# UNCOMMENT FOR NODE EVERYTIME WE WANT TO USE IT    
+def connect_db():
+    return mysql.connector.connect(
+        host="100.68.100.31",
         user="backend_node",
         password="Password123!",
         database="garbage_zone_db",
