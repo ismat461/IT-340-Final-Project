@@ -1,6 +1,6 @@
 // Milestone 2
-API_BASE = "/api-be";
-//API_BASE = "/api-node";
+//API_BASE = "/api-be";
+API_BASE = "/api-node";
 
 // why is the function async? waits for the backend server to respond without freezing the page
 async function showLoggedInUI() {
