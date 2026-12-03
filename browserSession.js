@@ -6,20 +6,22 @@ API_BASE = "/api-be";
 async function showLoggedInUI() {
 	var welcomeMessage = document.getElementById("welcomeMessage");
 	var logoutBtn = document.getElementById("logoutBtn");
+	var loginNavButton = document.getElementById("loginNavButton");
 	try {
 		var response = await fetch(API_BASE + "/checkIsLoggedIn");
 		var result = await response.json();
 		if (result.logged_in) {
 			welcomeMessage.textContent = "Welcome, " + result.first_name + "!";
 			welcomeMessage.hidden = false;
+			loginNavButton.hidden = true;
 			logoutBtn.hidden = false;
-			// TODO: hide the register and login page links on the nav bar- ISMAT
 		}
 	
 	} catch (error) {
 		// if the backend is down, fall through to the logged out UI
 		welcomeMessage.textContent = "";
 		welcomeMessage.hidden = true;
+		loginNavButton.hidden = false;
 		logoutBtn.hidden = true;
 	}
 	
