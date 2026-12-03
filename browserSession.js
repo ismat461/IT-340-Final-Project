@@ -1,19 +1,30 @@
 // Milestone 2
-function showLoggedInUI() {
-	var firstName = sessionStorage.getItem("first_name");
+API_BASE = "/api-be";
+//API_BASE = "/api-node";
+
+// why is the function async? waits for the backend server to respond without freezing the page
+async function showLoggedInUI() {
 	var welcomeMessage = document.getElementById("welcomeMessage");
 	var logoutBtn = document.getElementById("logoutBtn");
-	// if logged in
-	if (firstName) {
-		welcomeMessage.textContent = "Welcome, " + firstName + "!";
-		welcomeMessage.hidden = false;
-		logoutBtn.hidden = false;
-		// TODO: hide the register and login page links on the nav bar- ISMAT
-	} else {
+	var loginNavButton = document.getElementById("loginNavButton");
+	try {
+		var response = await fetch(API_BASE + "/checkIsLoggedIn");
+		var result = await response.json();
+		if (result.logged_in) {
+			welcomeMessage.textContent = "Welcome, " + result.first_name + "!";
+			welcomeMessage.hidden = false;
+			loginNavButton.hidden = true;
+			logoutBtn.hidden = false;
+		}
+	
+	} catch (error) {
+		// if the backend is down, fall through to the logged out UI
 		welcomeMessage.textContent = "";
 		welcomeMessage.hidden = true;
+		loginNavButton.hidden = false;
 		logoutBtn.hidden = true;
 	}
+	
 }
 
 function register() {
@@ -61,7 +72,7 @@ function togglePassword() {
         var pwdInput = document.getElementById("password");
         pwdInput.type = (pwdInput.type === "password") ? "text" : "password";
 }
-//M3-This function toggles the password visibility on the register page
+ //M3-This function toggles the password visibility on the register page
 function toggleRegisterPasswords() {
 	var inputType = document.getElementById("show-password").checked ? "text" : "password";
 	document.getElementById("password").type = inputType;
@@ -79,15 +90,19 @@ function login() {
 	    	var response = await fetch(API_BASE + "/login", {
 	    		method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email: email, password: password })
+			body: JSON.stringify({
+			 email: email, 
+			 password: password, 
+			 remember: document.getElementById("remember").checked
+			 })
 		});
 
 		var result = await response.json();
 
 		if (response.ok) {
 			// Message = Login successful!
-			message.textContent = result.message;
-			sessionStorage.setItem("first_name", result.first_name);      
+			message.textContent = result.message;     
+			
 		} else {
 			message.textContent = result.error;
 		}
@@ -97,7 +112,8 @@ function login() {
     	});	      
 }
 
-function logOut() {
-	sessionStorage.clear();
+async function logOut() {
+	await fetch(API_BASE + "/logout", {method: "POST"});
+	
 	window.location.href = "LoginPage.html";
 }

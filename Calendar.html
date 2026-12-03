@@ -7,9 +7,6 @@
     <title>Newark Zone Finder | Calendar</title>
     <link href="homeCSS.css" rel="stylesheet">
     <script src="browserSession.js"></script>
-        <script>
-                showLoggedInUI();        
-        </script>
 </head>
 
 <body>
@@ -17,11 +14,16 @@
     <h1>Newark Trash Calendar</h1>
     <ul class="site-nav">
         <li><a href="it340HomePage.html">Home</a></li>
-        <li><a href="LoginPage.html">Login</a></li>
+        <li id="loginNavButton"><a href="LoginPage.html">Login</a></li>
         <li><a href="register_page.html">Register</a></li>
         <li><a href="Calendar.html" class="active" aria-current="page">Calendar</a></li>
+        <li><a href="Account.html">Account</a></li>
     </ul>
-
+   <h2 id="welcomeMessage" hidden></h2>
+   <button id="logoutBtn" class="logout-btn" onclick="logOut()" hidden>Log Out</button>
+   <script> showLoggedInUI();</script>
+   
+   
     <!-- Main content area for the garbage collection calendar -->
     <main class="page-content">
         <section id="calendarSection" class="calendar-section">
