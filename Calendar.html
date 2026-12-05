@@ -17,6 +17,7 @@
         <li id="loginNavButton"><a href="LoginPage.html">Login</a></li>
         <li><a href="register_page.html">Register</a></li>
         <li><a href="Calendar.html" class="active" aria-current="page">Calendar</a></li>
+        <li><a href="Account.html">Account</a></li>
     </ul>
    <h2 id="welcomeMessage" hidden></h2>
    <button id="logoutBtn" class="logout-btn" onclick="logOut()" hidden>Log Out</button>
@@ -38,6 +39,9 @@
                     <option value="A">Zone A</option>
                     <option value="B">Zone B</option>
                 </select>
+
+                <!--M3 Calender export-->
+                <button type="button" id="exportCalendar" disabled>Export calendar</button>
             </div>
 
             <!-- Month navigation controls and current month heading -->

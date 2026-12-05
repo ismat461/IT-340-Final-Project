@@ -15,19 +15,22 @@
             <li id="loginNavButton"><a href="LoginPage.html">Login</a></li>
             <li><a href="register_page.html">Register</a></li>
             <li><a href="Calendar.html">Calendar</a></li>
+            <li><a href="Account.html">Account</a></li>
         </ul>
 
 
 	<!-- M2 Account stuff-->
 	<h2 id="welcomeMessage" hidden></h2>
 	<h2>Newark Trash Zones</h2>
-	<p>Enter your street address:</p>
+	<p>Enter your street address</p>
 	
 	<div class = "centerDiv">
 		<input type="text" id="searchBox" class = "searchInput" placeholder="e.g. 323 Dr Martin Luther King Jr Blvd">
 		<button onclick="searchAddress()" class = "searchButton">Search</button>
-		<button class = "searchButton">Save Address</button>
-		<p id="message"></p>	
+		<!-- M3 Zone toggle-->
+		<button id="toggleZonesButton" class="searchButton" type="button" aria-pressed="true" onclick="toggleZoneLayer()">Hide Zone</button>
+		<button id="saveAddressButton" class="searchButton" type="button" onclick="saveAddress()">Save Address</button>
+		<p id="message" role="status" aria-live="polite" aria-atomic="true"></p>	
 	</div>
 
 	<div id="map"></div>
@@ -38,5 +41,7 @@
 		showLoggedInUI();
 		loadZones();	
 	</script>
+	<!-- M3 address save-->
+	<script src="account.js"></script>
  </body>
 </html>

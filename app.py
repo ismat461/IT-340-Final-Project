@@ -72,8 +72,9 @@ def ping():
 # 1. Server sided login check
 @app.route("/checkIsLoggedIn")
 def checkIsLoggedIn():
-	if "email" in session:
+	if "email" in session and "user_id" in session:
 		return jsonify({"logged_in": True, "first_name": session["first_name"]})
+	session.clear()
 	return jsonify({"logged_in": False})
 
 # 2. Registration: Create a new user account
@@ -132,6 +133,7 @@ def login():
             session.clear() # Wipe out previous cookies/users before setting the new cookie
             session["email"] = user["email"]
             session["first_name"] = user["first_name"] 
+            session["user_id"] = user["user_id"]
             session.permanent = remember # Where does permanent come from? it comes from the session library, and permanent is a field of a session object
             				  # if rememberME checked, make 30 day cookie. else, session ends with browser
             return jsonify({
@@ -152,6 +154,91 @@ def logout():
 	session.clear()
 	return jsonify({"message": "Logged out."})
 
+
+#M3 5. Saved addresses: list a user's saved addresses
+@app.route("/addresses/<int:user_id>", methods=["GET"])
+def get_saved_addresses(user_id):
+    session_user_id = session.get("user_id")
+    if session_user_id is None:
+        return jsonify({"error": "Please log in to view your saved addresses."}), 401
+    if user_id != session_user_id:
+        return jsonify({"error": "You can only view your own saved addresses."}), 403
+
+    try:
+        db = connect_db()
+        cursor = db.cursor(dictionary=True)
+        cursor.execute(
+            """SELECT address_id, label, street_address, city, state, zip_code
+               FROM saved_addresses
+               WHERE user_id = %s
+               ORDER BY created_at DESC, address_id DESC""",
+            (user_id,)
+        )
+        addresses = cursor.fetchall()
+        cursor.close()
+        db.close()
+        return jsonify({"addresses": addresses}), 200
+    except mysql.connector.Error:
+        app.logger.exception("Could not load saved addresses for user %s", user_id)
+        return jsonify({"error": "Saved addresses are temporarily unavailable. Please try again."}), 503
+
+#M3 5. Saved addresses: list the signed-in user's saved addresses
+@app.route("/addresses", methods=["GET"])
+def get_current_user_saved_addresses():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return jsonify({"error": "Please log in to view your saved addresses."}), 401
+    return get_saved_addresses(user_id)
+
+#M3 6. Saved addresses: save a searched address to a user's account
+@app.route("/addresses", methods=["POST"])
+def save_address():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return jsonify({"error": "Please log in to save addresses."}), 401
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Address details are required."}), 400
+
+    street_address = data.get("street_address")
+    zip_code = data.get("zip_code")
+    if (
+        not isinstance(street_address, str)
+        or not street_address.strip()
+        or not isinstance(zip_code, str)
+        or not zip_code.strip()
+    ):
+        return jsonify({"error": "A street address and ZIP code are required."}), 400
+
+    street_address = street_address.strip()
+    zip_code = zip_code.strip()
+
+    try:
+        db = connect_db()
+        cursor = db.cursor()
+        cursor.execute(
+            """INSERT INTO saved_addresses
+               (user_id, street_address, city, state, zip_code, latitude, longitude)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+            (
+                user_id,
+                street_address,
+                data.get("city") or "Newark",
+                data.get("state") or "NJ",
+                zip_code,
+                data.get("latitude"),
+                data.get("longitude")
+            )
+        )
+        db.commit()
+        address_id = cursor.lastrowid
+        cursor.close()
+        db.close()
+        return jsonify({"message": "Address saved.", "address_id": address_id}), 201
+    except mysql.connector.Error:
+        app.logger.exception("Could not save an address for user %s", user_id)
+        return jsonify({"error": "Could not save your address right now. Please try again."}), 503
 
 # Run the server on port 5000 so other VMs can reach it
 if __name__ == "__main__":

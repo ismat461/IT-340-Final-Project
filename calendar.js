@@ -9,6 +9,7 @@ const calendarGrid = document.getElementById("calendarGrid");
 const calendarMessage = document.getElementById("calendarMessage");
 const previousMonthButton = document.getElementById("previousMonth");
 const nextMonthButton = document.getElementById("nextMonth");
+const exportCalendarButton = document.getElementById("exportCalendar");
 
 let displayedMonth = new Date();
 displayedMonth.setDate(1);
@@ -65,6 +66,67 @@ function formatDate(date) {
         day: "numeric",
         year: "numeric"
     }).format(date);
+}
+//M3-This function formats the date in a readable format for the calendar
+function formatIcsDate(date) {
+    return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`;
+}
+
+
+function escapeIcsText(text) {
+    return text
+        .replace(/\\/g, "\\\\")
+        .replace(/\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+}
+
+//M3-This function exports each pickup in the selected zone and displayed month as an all-day iCalendar event.
+function exportCalendar() {
+    if (!selectedZone) return;
+
+    const year = displayedMonth.getFullYear();
+    const month = displayedMonth.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const timestamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const monthName = displayedMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Newark Trash Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        `X-WR-CALNAME:${escapeIcsText(`Newark Zone ${selectedZone} Pickup Calendar - ${monthName}`)}`
+    ];
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const events = getPickupEvents(year, month, day, selectedZone);
+        const startDate = new Date(year, month, day);
+        const endDate = new Date(year, month, day + 1);
+
+        events.forEach(event => {
+            lines.push(
+                "BEGIN:VEVENT",
+                `UID:${formatIcsDate(startDate)}-${event.type}-zone-${selectedZone}@newark-trash-calendar`,
+                `DTSTAMP:${timestamp}`,
+                `DTSTART;VALUE=DATE:${formatIcsDate(startDate)}`,
+                `DTEND;VALUE=DATE:${formatIcsDate(endDate)}`,
+                `SUMMARY:${escapeIcsText(`Zone ${selectedZone} - ${event.label}`)}`,
+                `DESCRIPTION:${escapeIcsText("Regular collection schedule; holiday changes are not included.")}`,
+                "END:VEVENT"
+            );
+        });
+    }
+
+    lines.push("END:VCALENDAR");
+    const calendarFile = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    const downloadUrl = URL.createObjectURL(calendarFile);
+    const downloadLink = document.createElement("a");
+    downloadLink.href = downloadUrl;
+    downloadLink.download = `zone-${selectedZone.toLowerCase()}-pickups-${year}-${String(month + 1).padStart(2, "0")}.ics`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
 }
 
 function showDateDetails(date) {
@@ -159,9 +221,12 @@ function renderCalendar() {
 
 zoneSelect.addEventListener("change", () => {
     selectedZone = zoneSelect.value;
+    exportCalendarButton.disabled = !selectedZone;
     selectedDate = null;
     renderCalendar();
 });
+
+exportCalendarButton.addEventListener("click", exportCalendar);
 
 previousMonthButton.addEventListener("click", () => {
     displayedMonth.setMonth(displayedMonth.getMonth() - 1);

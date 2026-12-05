@@ -13,6 +13,7 @@ L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?k
 attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
 maxZoom: 19
 }).addTo(map);
+var zoneLayer = L.featureGroup().addTo(map);
 
 // ---------- 2. LOAD THE ZONE POLYGONS FROM THE ARCGIS API ----------
 function getZoneColor(zoneName) {
@@ -56,7 +57,8 @@ async function loadZones() {
 				weight: 2,
 				fillColor: getZoneColor(zone),
 				fillOpacity: 0.4
-			}).addTo(map);
+			});
+			zoneLayer.addLayer(polygon);
 			polygon.bindPopup("Zone: " + zone + "<br>Trash days: " + days);
 		}
 	} catch (error) {
@@ -65,12 +67,28 @@ async function loadZones() {
 	}
 }
 
+//M3 function for zone toggle (remove or add zones layer to map)
+function toggleZoneLayer() {
+	var button = document.getElementById("toggleZonesButton");
+	if (map.hasLayer(zoneLayer)) {
+		map.removeLayer(zoneLayer);
+		button.textContent = "Show Zones";
+		button.setAttribute("aria-pressed", "false");
+	} else {
+		map.addLayer(zoneLayer);
+		button.textContent = "Hide Zones";
+		button.setAttribute("aria-pressed", "true");
+	}
+}
+
 // ---------- 3. SEARCH AN ADDRESS ----------
 var marker = null;
+var lastSearchedAddress = null;
 
 async function searchAddress() {
 	var text = document.getElementById("searchBox").value.trim();
 	var message = document.getElementById("message");
+	lastSearchedAddress = null;
 
 	if (text === "") {
 		message.innerHTML = "Please type an address.";
@@ -80,7 +98,7 @@ async function searchAddress() {
 
 	try {
 		// Step A: turn the address into latitude and longitude (geocoding)
-		var geoUrl = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+		var geoUrl = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=" +
 			encodeURIComponent(text + ", Newark, NJ");
 		var geoResponse = await fetch(geoUrl);
 		var geoResults = await geoResponse.json();
@@ -91,6 +109,17 @@ async function searchAddress() {
 		}
 		var lat = parseFloat(geoResults[0].lat);
 		var lon = parseFloat(geoResults[0].lon);
+		var addressParts = geoResults[0].address || {};
+
+		//M3 save for save address feature
+		lastSearchedAddress = {
+			street_address: text,
+			city: addressParts.city || addressParts.town || addressParts.village || addressParts.suburb || "Newark",
+			state: "NJ",
+			zip_code: addressParts.postcode || "",
+			latitude: lat,
+			longitude: lon
+		};
 
 		// Move the map and drop a pin
 		map.setView([lat, lon], 16);
