@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Newark Zone Finder | Login</title>
     <link href="loginCSS.css" rel="stylesheet">
-    <script src="switchNodeBE.js"></script>
     <script src="browserSession.js"></script>
 </head>
 <body>
     <h1>Account Login</h1>
     <ul class="site-nav">
         <li><a href="it340HomePage.html">Home</a></li>
-        <li><a href="LoginPage.html" class="active" aria-current="page">Login</a></li>
+        <li id="loginNavButton"><a href="LoginPage.html" class="active" aria-current="page">Login</a></li>
         <li><a href="register_page.html">Register</a></li>
         <li><a href="Calendar.html">Calendar</a></li>
+        <li><a href="Account.html">Account</a></li>
     </ul>
 
     <div class="login-card">
@@ -48,6 +48,7 @@
     </div>
 
     	<script>
+    		showLoggedInUI();
     		login();
 	</script>
 </body>
