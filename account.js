@@ -1,6 +1,8 @@
 // M3 Saved-address feature shared by the Account page and zone finder
-
 // M3 Convert address API HTTP failures into user-friendly messages
+
+const API_BASE = "http://100.68.100.20:5000";   // real backend
+//const API_BASE = "http://100.68.100.10:5000"; // node
 
 function addressHttpErrorMessage(response, fallbackMessage, loginMessage) {
 	if (window.location.protocol === "file:") {
