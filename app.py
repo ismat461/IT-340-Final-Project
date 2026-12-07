@@ -10,7 +10,7 @@ app = Flask(__name__)
 # Moved into an environment variable
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 app.config.update(
-	SESSION_COOKIE_HTTPONLY=True,	# Javascript can't read the cookies, so it blocks theft via XSS
+	SESSION_COOKIE_HTTPONLY=True,	#Our connection isn't secured
 	SESSION_COOKIE_SAMESITE="Lax", # Browser only sens the cookie on same site requests, not cross-sit fetches
 	SESSION_COOKIE_SECURE=False, # We're on HTTP, so must be false or cookies won't get sent
 	PERMANENT_SESSION_LIFETIME=timedelta(days=30),#Remember me cookie lasts for 30 days
