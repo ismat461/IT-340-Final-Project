@@ -12,9 +12,10 @@
 	<button id="logoutBtn" class="logout-btn" onclick="logOut()" hidden>Log Out</button>
 	<ul class="site-nav">
             <li><a href="it340HomePage.html" class="active" aria-current="page">Home</a></li>
-            <li><a href="LoginPage.html">Login</a></li>
+            <li id="loginNavButton"><a href="LoginPage.html">Login</a></li>
             <li><a href="register_page.html">Register</a></li>
             <li><a href="Calendar.html">Calendar</a></li>
+            <li><a href="Account.html">Account</a></li>
         </ul>
 
 
@@ -28,8 +29,8 @@
 		<button onclick="searchAddress()" class = "searchButton">Search</button>
 		<!-- M3 Zone toggle-->
 		<button id="toggleZonesButton" class="searchButton" type="button" aria-pressed="true" onclick="toggleZoneLayer()">Hide Zone</button>
-		<button class = "searchButton">Save Address</button>
-		<p id="message"></p>	
+		<button id="saveAddressButton" class="searchButton" type="button" onclick="saveAddress()">Save Address</button>
+		<p id="message" role="status" aria-live="polite" aria-atomic="true"></p>	
 	</div>
 
 	<div id="map"></div>
@@ -40,5 +41,7 @@
 		showLoggedInUI();
 		loadZones();	
 	</script>
+	<!-- M3 address save-->
+	<script src="account.js"></script>
  </body>
 </html>

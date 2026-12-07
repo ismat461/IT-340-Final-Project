@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newark Zone Finder | Account</title>
+    <link href="homeCSS.css" rel="stylesheet">
+    <script src="browserSession.js"></script>
+</head>
+<body>
+    <!-- M3 Account page for displaying addresses saved by the logged-in user -->
+    <h1>My Account</h1>
+    <button id="logoutBtn" class="logout-btn" onclick="logOut()" hidden>Log Out</button>
+    <ul class="site-nav">
+        <li><a href="it340HomePage.html">Home</a></li>
+        <li id="loginNavButton"><a href="LoginPage.html">Login</a></li>
+        <li><a href="register_page.html">Register</a></li>
+        <li><a href="Calendar.html">Calendar</a></li>
+        <li><a href="Account.html" class="active" aria-current="page">Account</a></li>
+    </ul>
+
+    <main class="page-content">
+        <!-- M3 Show the current session user and the saved-address list -->
+        <h2 id="welcomeMessage" hidden></h2>
+        <h2>Saved Addresses</h2>
+        <p>Addresses you have saved from the zone finder appear here.</p>
+        <p id="accountMessage" class="account-message" role="status" aria-live="polite" aria-atomic="true"></p>
+        <ul id="savedAddresses" class="address-list" aria-label="Saved addresses"></ul>
+    </main>
+
+    <script>
+        // M3 Check the server-side session and update the navigation UI
+        showLoggedInUI();
+    </script>
+    <script src="account.js"></script>
+</body>
+</html>
