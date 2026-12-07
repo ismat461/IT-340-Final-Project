@@ -10,7 +10,7 @@ app = Flask(__name__)
 # Moved into an environment variable
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 app.config.update(
-	SESSION_COOKIE_HTTPONLY=True,	# Javascript can't read the cookies, so it blocks theft via XSS
+	SESSION_COOKIE_HTTPONLY=True, # Our connection isn't secured
 	SESSION_COOKIE_SAMESITE="Lax", # Browser only sens the cookie on same site requests, not cross-sit fetches
 	SESSION_COOKIE_SECURE=False, # We're on HTTP, so must be false or cookies won't get sent
 	PERMANENT_SESSION_LIFETIME=timedelta(days=30),#Remember me cookie lasts for 30 days
@@ -64,6 +64,34 @@ def connect_db():
         connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
     )
 '''
+
+# Audit logging: records login events in the auth_audit_log table on the DB VM.
+# The DB exports these rows to syslog, which are forwarded to the Log VM.
+# NEVER pass passwords, hashes, or tokens into this function.
+def log_auth_event(event_type, user_id=None, email=None, details=None):
+    try:
+        db = connect_db()
+        cursor = db.cursor()
+
+        # Placeholders prevent SQL injection
+        sql = ("INSERT INTO auth_audit_log (event_type, user_id, email, source_ip, details) "
+               "VALUES (%s, %s, %s, %s, %s)")
+        cursor.execute(sql, (
+            event_type,
+            user_id,
+            email[:255] if email else None,
+            request.remote_addr,
+            details,
+        ))
+        db.commit()
+
+        cursor.close()
+        db.close()
+    except Exception:
+        # A logging failure must never break registration or login
+        app.logger.exception("audit log insert failed")
+        
+        
 # Testing FE and Backend Node connection
 @app.route("/ping")
 def ping():
@@ -134,8 +162,8 @@ def login():
             session["email"] = user["email"]
             session["first_name"] = user["first_name"] 
             session["user_id"] = user["user_id"]
-            session.permanent = remember # Where does permanent come from? it comes from the session library, and permanent is a field of a session object
-            				  # if rememberME checked, make 30 day cookie. else, session ends with browser
+            session.permanent = remember # permanent is a field of a session object
+            				                      # if rememberME checked, make 30 day cookie. else, session ends with browser
             return jsonify({
                 "message": "Login successful!",
                 "first_name": user["first_name"]
