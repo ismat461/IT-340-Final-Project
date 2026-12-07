@@ -83,7 +83,9 @@ def ping():
     return jsonify({"status": "node okay. FE -> BE, DB is off"})
 
 
+# Supports both /check-session and account.js's /checkIsLoggedIn
 @app.route("/check-session", methods=["GET"])
+@app.route("/checkIsLoggedIn", methods=["GET"])
 def check_session():
     if session.get("logged_in"):
         return jsonify({
@@ -186,26 +188,29 @@ def logout():
     return jsonify({"message": "Logged out successfully."}), 200
 
 
-# 4. Save Address (Requires Login)
+# 4. Save Address (Supports POST /addresses and POST /save-address)
+@app.route("/addresses", methods=["POST"])
 @app.route("/save-address", methods=["POST"])
 def save_address():
     if not session.get("logged_in"):
         return jsonify({"error": "Please log in to save addresses."}), 401
 
     data = request.get_json() or {}
-    street_address = (data.get("streetAddress") or "").strip()
-    label = (data.get("label") or "Home").strip()
-    zone = (data.get("zone") or "").strip()
+    street_address = (data.get("street_address") or data.get("streetAddress") or "").strip()
+    city = (data.get("city") or "").strip()
+    state = (data.get("state") or "").strip()
+    zip_code = (data.get("zip_code") or data.get("zipCode") or "").strip()
+    label = (data.get("label") or "Saved address").strip()
 
-    if not street_address:
-        return jsonify({"error": "Street address is required."}), 400
+    if not street_address or not zip_code:
+        return jsonify({"error": "Street address and ZIP code are required."}), 400
 
     try:
         db = connect_db()
         cursor = db.cursor()
-        sql = ("INSERT INTO saved_addresses (user_id, label, street_address, zone) "
-               "VALUES (%s, %s, %s, %s)")
-        cursor.execute(sql, (session["user_id"], label, street_address, zone))
+        sql = ("INSERT INTO saved_addresses (user_id, label, street_address, city, state, zip_code) "
+               "VALUES (%s, %s, %s, %s, %s, %s)")
+        cursor.execute(sql, (session["user_id"], label, street_address, city, state, zip_code))
         db.commit()
         cursor.close()
         db.close()
@@ -214,7 +219,8 @@ def save_address():
         return jsonify({"error": "Database error: " + str(e)}), 500
 
 
-# 5. Get Saved Addresses (Requires Login)
+# 5. Get Saved Addresses (Supports GET /addresses and GET /get-addresses)
+@app.route("/addresses", methods=["GET"])
 @app.route("/get-addresses", methods=["GET"])
 def get_addresses():
     if not session.get("logged_in"):
@@ -223,7 +229,7 @@ def get_addresses():
     try:
         db = connect_db()
         cursor = db.cursor(dictionary=True)
-        sql = ("SELECT address_id, label, street_address, zone, created_at "
+        sql = ("SELECT address_id, label, street_address, city, state, zip_code, created_at "
                "FROM saved_addresses WHERE user_id = %s ORDER BY created_at DESC")
         cursor.execute(sql, (session["user_id"],))
         addresses = cursor.fetchall()
