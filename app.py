@@ -2,9 +2,9 @@ import os
 import re
 import time
 from collections import defaultdict
-from datetime import timedelta
+from datetime import timedelta #  imported datetime library for the session cookie expiry time Remember Me
 from dotenv import load_dotenv
-from flask import Flask, request, jsonify, session
+from flask import Flask, request, jsonify, session # imported session library
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 import mysql.connector
@@ -15,9 +15,9 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 # Secure cookie settings for Remember Me
-app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
+app.config["SESSION_COOKIE_HTTPONLY"] = True   #Our connection isn't secured
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # Browser only sens the cookie on same site requests, not cross-sit fetches
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)  # Remember me cookie lasts for 7 days
 
 CORS(app, supports_credentials=True)
 
@@ -35,33 +35,27 @@ def is_rate_limited(ip_address):
     return len(FAILED_LOGINS[ip_address]) >= MAX_ATTEMPTS
 
 
+# Function to connect to the MySQL database
+# Suknain Database Functions
+  
 def connect_db():
     return mysql.connector.connect(
         host="100.68.100.30",
         user="gz_backend",
         password="Password123!",
         database="garbage_zone_db",
-        connection_timeout=3
+        connection_timeout=3  # Fast fails for 3 seconds if the DB VM is offline
     )
 
-
-# UNCOMMENT FOR NODE EVERYTIME WE WANT TO USE IT
-'''
-def connect_db():
-    return mysql.connector.connect(
-        host="100.68.100.30",
-        user="backend_node",
-        password="Password123!",
-        database="garbage_zone_db",
-        connection_timeout=3
-    )
-'''
-
-
+# Audit logging: records login events in the auth_audit_log table on the DB VM.
+# The DB exports these rows to syslog, which are forwarded to the Log VM.
+# NEVER pass passwords, hashes, or tokens into this function.
 def log_auth_event(event_type, user_id=None, email=None, details=None):
     try:
         db = connect_db()
         cursor = db.cursor()
+
+        # Placeholders prevent SQL injection
         sql = ("INSERT INTO auth_audit_log (event_type, user_id, email, source_ip, details) "
                "VALUES (%s, %s, %s, %s, %s)")
         cursor.execute(sql, (
@@ -116,9 +110,12 @@ def register():
     try:
         db = connect_db()
         cursor = db.cursor()
+
+        # Placeholders prevent SQL injection
         sql = "INSERT INTO users (first_name, last_name, email, password_hash) VALUES (%s, %s, %s, %s)"
         cursor.execute(sql, (first_name, last_name, email, hashed_password))
         db.commit()
+
         cursor.close()
         db.close()
         return jsonify({"message": "Account created! You can now log in."}), 201
@@ -154,17 +151,31 @@ def login():
         cursor.close()
         db.close()
 
+        # Check if the user exists and the hashed password matches
         if user and check_password_hash(user["password_hash"], password):
             FAILED_LOGINS.pop(client_ip, None)
             log_auth_event("LOGIN_SUCCESS", user_id=user["user_id"], email=email)
-            session.permanent = bool(remember_me)
-            session["logged_in"] = True
+            
+            # Persistent log in cookie for Remember Me, on the browser via Flask
+            session.permanent = bool(remember_me)   # permanent is a field of a session object
+            session["logged_in"] = True              # if rememberME checked, make 7 day cookie. else, session ends with browser
             session["user_id"] = user["user_id"]
             session["first_name"] = user["first_name"]
+            
             return jsonify({
                 "message": "Login successful!",
                 "first_name": user["first_name"]
             }), 200
+
+        # Look up the user by email using a safe %s placeholder
+        sql = "SELECT * FROM users WHERE email = %s"
+        cursor.execute(sql, (email,))
+        user = cursor.fetchone()
+
+        cursor.close()
+        db.close()
+
+       
         else:
             FAILED_LOGINS[client_ip].append(time.time())
             log_auth_event(
@@ -219,8 +230,16 @@ def save_address():
         return jsonify({"error": "Database error: " + str(e)}), 500
 
 
-# 5. Get Saved Addresses (Supports GET /addresses and GET /get-addresses)
+
 @app.route("/addresses", methods=["GET"])
+def get_current_user_saved_addresses():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return jsonify({"error": "Please log in to view your saved addresses."}), 401
+    return get_saved_addresses(user_id)
+
+
+# 5. Get Saved Addresses (Supports GET /addresses and GET /get-addresses)
 @app.route("/get-addresses", methods=["GET"])
 def get_addresses():
     if not session.get("logged_in"):
