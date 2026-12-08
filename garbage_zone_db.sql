@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS users (
   email          VARCHAR(255) NOT NULL UNIQUE,
   password_hash  VARCHAR(255) NOT NULL,      -- hashed by the backend, never the real password
   email_verified TINYINT(1)   NOT NULL DEFAULT 0,
+  is_verified    BOOLEAN      NOT NULL DEFAULT FALSE,
   created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
