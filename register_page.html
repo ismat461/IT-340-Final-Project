@@ -12,7 +12,7 @@
 	<h1>Account Registration</h1>
 	<ul class="site-nav">
 		<li><a href="it340HomePage.html">Home</a></li>
-		<li><a href="LoginPage.html">Login</a></li>
+		<li id="loginNavButton"><a href="LoginPage.html">Login</a></li>
 		<li><a href="register_page.html" class="active" aria-current="page">Register</a></li>
 		<li><a href="Calendar.html">Calendar</a></li>
 	</ul>
@@ -51,6 +51,7 @@
 	</div>
 
 	<script>
+		showLoggedInUI();
     		register();
     		// Can redirect if we want to later
 		//window.location.href = "LoginPage.html";
