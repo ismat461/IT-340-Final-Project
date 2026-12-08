@@ -1,11 +1,15 @@
+import hashlib
 import os
 import re
+import secrets
+import smtplib
 import time
 from collections import defaultdict
 from datetime import timedelta
-from dotenv import load_dotenv  # Loads secret keys from the hidden .env file
+from email.message import EmailMessage
+from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
-from flask_cors import CORS  # Allows the Frontend VM (.10) to talk to this Backend VM (.20)
+from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 import mysql.connector
 
@@ -13,40 +17,35 @@ import mysql.connector
 # 1. APP SETUP, SECRETS & SESSION COOKIE SECURITY
 # ==============================================================================
 
-# Load environment variables from .env (keeps FLASK_SECRET_KEY out of GitHub)
 load_dotenv()
 
 app = Flask(__name__)
-
-# Secret key used by Flask to cryptographically sign session cookies
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
-
-# Security settings for user login cookies
 app.config.update(
-    SESSION_COOKIE_HTTPONLY=True,          # Blocks browser JS from reading cookies (prevents XSS theft)
-    SESSION_COOKIE_SAMESITE="Lax",         # Helps protect against CSRF attacks
-    SESSION_COOKIE_SECURE=False,           # False because we are running over HTTP on Tailscale
-    PERMANENT_SESSION_LIFETIME=timedelta(days=7),  # "Remember Me" keeps users logged in for 7 days
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=False,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
 )
 
-# supports_credentials=True is required so the browser sends/receives session cookies
 CORS(app, supports_credentials=True)
+
+# Base URL used inside verification emails (can be overridden in .env)
+VERIFY_BASE_URL = os.getenv("VERIFY_BASE_URL", "http://100.68.100.20:5000")
 
 
 # ==============================================================================
 # 2. BRUTE-FORCE RATE LIMITER (IN-MEMORY)
 # ==============================================================================
 
-# Tracks failed login timestamps per IP address: { "100.68.100.10": [time1, time2, ...] }
 FAILED_LOGINS = defaultdict(list)
-MAX_ATTEMPTS = 5       # Max failed logins allowed...
-WINDOW_SECONDS = 60    # ...within a 60-second rolling window
+MAX_ATTEMPTS = 5
+WINDOW_SECONDS = 60
 
 
 def is_rate_limited(ip_address):
     """Returns True if this IP has 5 or more failed logins in the last 60 seconds."""
     now = time.time()
-    # Remove any old failed attempts outside the 60-second window
     FAILED_LOGINS[ip_address] = [
         timestamp for timestamp in FAILED_LOGINS[ip_address]
         if now - timestamp < WINDOW_SECONDS
@@ -55,7 +54,7 @@ def is_rate_limited(ip_address):
 
 
 # ==============================================================================
-# 3. DATABASE CONNECTION & AUTH AUDIT LOGGING
+# 3. DATABASE CONNECTION, EMAIL & AUTH AUDIT LOGGING
 # ==============================================================================
 
 def connect_db():
@@ -65,16 +64,12 @@ def connect_db():
         user="gz_backend",
         password="Password123!",
         database="garbage_zone_db",
-        connection_timeout=3  # Fails fast (3 sec) instead of hanging if the DB VM is offline
+        connection_timeout=3
     )
 
 
 def log_auth_event(event_type, user_id=None, email=None, details=None):
-    """
-    Records security events (LOGIN_SUCCESS, LOGIN_FAILED, LOGIN_BLOCKED, LOGOUT)
-    into the auth_audit_log table. Never logs passwords or secrets.
-    Wrapped in try/except so a logging error can never crash a real user's login.
-    """
+    """Records auth events in auth_audit_log. Never logs passwords or secrets."""
     try:
         db = connect_db()
         cursor = db.cursor()
@@ -97,17 +92,45 @@ def log_auth_event(event_type, user_id=None, email=None, details=None):
         app.logger.exception("Authentication audit log insert failed")
 
 
+def send_verification_email(to_email, first_name, raw_token):
+    """Sends an email verification link via Gmail SMTP using .env credentials."""
+    gmail_user = os.getenv("GMAIL_USER")
+    gmail_pass = os.getenv("GMAIL_APP_PASSWORD")
+    if not gmail_user or not gmail_pass:
+        app.logger.error("GMAIL_USER or GMAIL_APP_PASSWORD missing from .env")
+        return False
+
+    verify_link = f"{VERIFY_BASE_URL}/verify-email?token={raw_token}"
+    msg = EmailMessage()
+    msg["Subject"] = "Verify your Garbage Zone account"
+    msg["From"] = gmail_user
+    msg["To"] = to_email
+    msg.set_content(
+        f"Hi {first_name},\n\n"
+        f"Thanks for registering! Please click the link below to verify your email address:\n\n"
+        f"{verify_link}\n\n"
+        f"This link expires in 24 hours.\n"
+    )
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
+            smtp.login(gmail_user, gmail_pass)
+            smtp.send_message(msg)
+        return True
+    except Exception:
+        app.logger.exception("Failed to send verification email to %s", to_email)
+        return False
+
+
 # ==============================================================================
 # 4. HEALTH & CONNECTION CHECK ROUTES
 # ==============================================================================
 
-# Quick check to confirm Frontend -> Backend communication is up
 @app.route("/ping")
 def ping():
     return jsonify({"status": "node okay. FE -> BE, DB is off"})
 
 
-# Live health check: verifies both Flask AND the MySQL database connection
 @app.route("/health", methods=["GET"])
 def health():
     try:
@@ -119,12 +142,11 @@ def health():
 
 
 # ==============================================================================
-# 5. AUTHENTICATION ROUTES (CHECK SESSION, REGISTER, LOGIN, LOGOUT)
+# 5. AUTHENTICATION & EMAIL VERIFICATION ROUTES
 # ==============================================================================
 
-# Tells the frontend whether the current browser has an active login session
 @app.route("/check-session", methods=["GET"])
-@app.route("/checkIsLoggedIn", methods=["GET"])  # Alias used by account.js
+@app.route("/checkIsLoggedIn", methods=["GET"])
 def checkIsLoggedIn():
     if session.get("logged_in") or ("email" in session and "user_id" in session):
         return jsonify({
@@ -134,16 +156,14 @@ def checkIsLoggedIn():
     return jsonify({"logged_in": False}), 200
 
 
-# Creates a new user account with input validation and scrypt password hashing
 @app.route("/register", methods=["POST"])
 def register():
     data = request.get_json(silent=True) or {}
     first_name = (data.get("firstName") or "").strip()
     last_name = (data.get("lastName") or "").strip()
-    email = (data.get("email") or "").strip().lower()  # Normalize email to lowercase
+    email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
-    # Basic input validation before touching the database
     if not first_name or not last_name or not email or not password:
         return jsonify({"error": "All fields are required."}), 400
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
@@ -151,34 +171,88 @@ def register():
     if len(password) < 6:
         return jsonify({"error": "Password must be at least 6 characters."}), 400
 
-    # Hash the password with scrypt so plaintext passwords are never stored
     hashed_password = generate_password_hash(password, method="scrypt")
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
     try:
         db = connect_db()
         cursor = db.cursor()
-        # Parameterized %s placeholders prevent SQL injection
         sql = "INSERT INTO users (first_name, last_name, email, password_hash) VALUES (%s, %s, %s, %s)"
         cursor.execute(sql, (first_name, last_name, email, hashed_password))
+        user_id = cursor.lastrowid
+
+        # Store hashed verification token (expires in 24 hours)
+        cursor.execute(
+            """INSERT INTO email_verification_tokens (user_id, token_hash, expires_at)
+               VALUES (%s, %s, NOW() + INTERVAL 24 HOUR)""",
+            (user_id, token_hash)
+        )
         db.commit()
         cursor.close()
         db.close()
-        return jsonify({"message": "Account created! You can now log in."}), 201
+
+        email_sent = send_verification_email(email, first_name, raw_token)
+        if email_sent:
+            return jsonify({"message": "Account created! Please check your email to verify your account."}), 201
+        return jsonify({"message": "Account created, but we could not send the verification email."}), 201
 
     except mysql.connector.IntegrityError:
-        # Triggered if the UNIQUE email constraint in MySQL is violated
         return jsonify({"error": "That email is already registered."}), 409
     except Exception:
         app.logger.exception("Registration database error")
         return jsonify({"error": "Registration is temporarily unavailable. Please try again."}), 503
 
 
-# Verifies credentials, enforces rate limiting, and creates a signed session cookie
+@app.route("/verify-email", methods=["GET"])
+def verify_email():
+    raw_token = (request.args.get("token") or "").strip()
+    if not raw_token:
+        return jsonify({"error": "Verification token is missing."}), 400
+
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+    try:
+        db = connect_db()
+        cursor = db.cursor(dictionary=True)
+        cursor.execute(
+            """SELECT token_id, user_id
+               FROM email_verification_tokens
+               WHERE token_hash = %s
+                 AND used_at IS NULL
+                 AND expires_at > NOW()""",
+            (token_hash,)
+        )
+        record = cursor.fetchone()
+
+        if not record:
+            cursor.close()
+            db.close()
+            return jsonify({"error": "Invalid or expired verification link."}), 400
+
+        cursor.execute(
+            "UPDATE email_verification_tokens SET used_at = NOW() WHERE token_id = %s",
+            (record["token_id"],)
+        )
+        cursor.execute(
+            "UPDATE users SET is_verified = TRUE WHERE user_id = %s",
+            (record["user_id"],)
+        )
+        db.commit()
+        cursor.close()
+        db.close()
+
+        log_auth_event("EMAIL_VERIFIED", user_id=record["user_id"])
+        return jsonify({"message": "Email verified! You can now log in."}), 200
+
+    except Exception:
+        app.logger.exception("Email verification error")
+        return jsonify({"error": "Verification is temporarily unavailable. Please try again."}), 503
+
+
 @app.route("/login", methods=["POST"])
 def login():
     client_ip = request.remote_addr
-
-    # Block the request if this IP exceeded 5 failed attempts in the last minute
     if is_rate_limited(client_ip):
         log_auth_event("LOGIN_BLOCKED", details="rate limit exceeded")
         return jsonify({"error": "Too many failed attempts. Try again in 1 minute."}), 429
@@ -200,25 +274,27 @@ def login():
         cursor.close()
         db.close()
 
-        # Verify that the user exists and the submitted password matches the stored hash
         if user and check_password_hash(user["password_hash"], password):
-            FAILED_LOGINS.pop(client_ip, None)  # Reset failed attempts on successful login
-            session.clear()                     # Clear any old session data first
+            # Block login if is_verified exists and is False/0
+            if not user.get("is_verified", True):
+                log_auth_event("LOGIN_UNVERIFIED", user_id=user["user_id"], email=email)
+                return jsonify({"error": "Please verify your email before logging in."}), 403
+
+            FAILED_LOGINS.pop(client_ip, None)
+            session.clear()
             log_auth_event("LOGIN_SUCCESS", user_id=user["user_id"], email=email)
 
-            # Store user identity in the signed Flask session cookie
             session["email"] = user["email"]
             session["first_name"] = user["first_name"]
             session["user_id"] = user["user_id"]
             session["logged_in"] = True
-            session.permanent = bool(remember)  # True = 7-day cookie; False = expires on browser close
+            session.permanent = bool(remember)
 
             return jsonify({
                 "message": "Login successful!",
                 "first_name": user["first_name"]
             }), 200
         else:
-            # Record failed attempt for rate limiting and audit logging
             FAILED_LOGINS[client_ip].append(time.time())
             log_auth_event(
                 "LOGIN_FAILED",
@@ -233,7 +309,6 @@ def login():
         return jsonify({"error": "Login is temporarily unavailable. Please try again."}), 503
 
 
-# Clears the user's session cookie and logs the logout event
 @app.route("/logout", methods=["POST"])
 def logout():
     user_id = session.get("user_id")
@@ -246,14 +321,12 @@ def logout():
 # 6. SAVED ADDRESSES ROUTES (ALL REQUIRE LOGIN)
 # ==============================================================================
 
-# Returns saved addresses for a specific user_id (enforces ownership check)
 @app.route("/addresses/<int:user_id>", methods=["GET"])
 def get_saved_addresses(user_id):
     session_user_id = session.get("user_id")
     if session_user_id is None:
         return jsonify({"error": "Please log in to view your saved addresses."}), 401
     if user_id != session_user_id:
-        # Prevents a logged-in user from viewing another user's addresses
         return jsonify({"error": "You can only view your own saved addresses."}), 403
 
     try:
@@ -276,7 +349,6 @@ def get_saved_addresses(user_id):
         return jsonify({"error": "Saved addresses are temporarily unavailable. Please try again."}), 503
 
 
-# Convenience route used by account.js: returns addresses for whoever is logged in
 @app.route("/addresses", methods=["GET"])
 @app.route("/get-addresses", methods=["GET"])
 def get_current_user_saved_addresses():
@@ -286,7 +358,6 @@ def get_current_user_saved_addresses():
     return get_saved_addresses(user_id)
 
 
-# Saves a searched address (with optional lat/lng) to the logged-in user's account
 @app.route("/addresses", methods=["POST"])
 @app.route("/save-address", methods=["POST"])
 def save_address():
@@ -295,7 +366,6 @@ def save_address():
         return jsonify({"error": "Please log in to save addresses."}), 401
 
     data = request.get_json(silent=True) or {}
-    # Accepts either snake_case (from account.js) or camelCase field names
     street_address = (data.get("street_address") or data.get("streetAddress") or "").strip()
     zip_code = (data.get("zip_code") or data.get("zipCode") or "").strip()
     city = (data.get("city") or "Newark").strip()
@@ -333,7 +403,6 @@ def save_address():
         return jsonify({"error": "Could not save your address right now. Please try again."}), 503
 
 
-# Deletes a saved address ONLY if it belongs to the currently logged-in user
 @app.route("/delete-address/<int:address_id>", methods=["DELETE"])
 @app.route("/addresses/<int:address_id>", methods=["DELETE"])
 def delete_address(address_id):
@@ -344,7 +413,6 @@ def delete_address(address_id):
     try:
         db = connect_db()
         cursor = db.cursor()
-        # Checking BOTH address_id AND user_id prevents users from deleting others' addresses
         cursor.execute(
             "DELETE FROM saved_addresses WHERE address_id = %s AND user_id = %s",
             (address_id, user_id)
@@ -362,11 +430,5 @@ def delete_address(address_id):
         return jsonify({"error": "Could not delete the address right now. Please try again."}), 503
 
 
-# ==============================================================================
-# 7. SERVER ENTRYPOINT
-# ==============================================================================
-
-# Listens on all interfaces (0.0.0.0) on port 5000 so Tailscale VMs can reach it.
-# Managed automatically in the background by systemd (it340-backend.service).
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
